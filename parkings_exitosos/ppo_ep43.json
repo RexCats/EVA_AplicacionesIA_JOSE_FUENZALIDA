@@ -1,0 +1,590 @@
+{
+  "modelo": "PPO",
+  "episodio": 43,
+  "recompensa_total": 523.986869881686,
+  "pasos": 97,
+  "trayectoria": [
+    {
+      "paso": 1,
+      "accion": 3,
+      "distancia": 7.695687748819196,
+      "recompensa": -0.1000001607132516
+    },
+    {
+      "paso": 2,
+      "accion": 3,
+      "distancia": 7.6956896396867,
+      "recompensa": -0.10000945433751732
+    },
+    {
+      "paso": 3,
+      "accion": 3,
+      "distancia": 7.695763657618354,
+      "recompensa": -0.10037008965827035
+    },
+    {
+      "paso": 4,
+      "accion": 3,
+      "distancia": 7.6960821250361775,
+      "recompensa": -0.101592337089118
+    },
+    {
+      "paso": 5,
+      "accion": 3,
+      "distancia": 7.695986550965457,
+      "recompensa": -0.09952212964639653
+    },
+    {
+      "paso": 6,
+      "accion": 3,
+      "distancia": 7.695397740418731,
+      "recompensa": -0.09705594726636893
+    },
+    {
+      "paso": 7,
+      "accion": 3,
+      "distancia": 7.695152440023346,
+      "recompensa": -0.09877349802307692
+    },
+    {
+      "paso": 8,
+      "accion": 3,
+      "distancia": 7.694429428060319,
+      "recompensa": -0.0963849401848659
+    },
+    {
+      "paso": 9,
+      "accion": 3,
+      "distancia": 7.693915506618535,
+      "recompensa": -0.09743039279108015
+    },
+    {
+      "paso": 10,
+      "accion": 3,
+      "distancia": 7.694248841505338,
+      "recompensa": -0.10166667443401547
+    },
+    {
+      "paso": 11,
+      "accion": 3,
+      "distancia": 7.6938691512188795,
+      "recompensa": -0.09810154856770606
+    },
+    {
+      "paso": 12,
+      "accion": 3,
+      "distancia": 7.694368912670936,
+      "recompensa": -0.10249880726028274
+    },
+    {
+      "paso": 13,
+      "accion": 3,
+      "distancia": 7.695297878251829,
+      "recompensa": -0.10464482790446308
+    },
+    {
+      "paso": 14,
+      "accion": 3,
+      "distancia": 7.696722130199128,
+      "recompensa": -0.1071212597364978
+    },
+    {
+      "paso": 15,
+      "accion": 3,
+      "distancia": 7.698599895346796,
+      "recompensa": -0.10938882573833678
+    },
+    {
+      "paso": 16,
+      "accion": 3,
+      "distancia": 7.70033233964735,
+      "recompensa": -0.10866222150277097
+    },
+    {
+      "paso": 17,
+      "accion": 3,
+      "distancia": 7.7012258426034945,
+      "recompensa": -0.10446751478072383
+    },
+    {
+      "paso": 18,
+      "accion": 3,
+      "distancia": 7.701664989996009,
+      "recompensa": -0.10219573696257137
+    },
+    {
+      "paso": 19,
+      "accion": 3,
+      "distancia": 7.702381549865932,
+      "recompensa": -0.10358279934961737
+    },
+    {
+      "paso": 20,
+      "accion": 3,
+      "distancia": 7.703490320718843,
+      "recompensa": -0.10554385426455362
+    },
+    {
+      "paso": 21,
+      "accion": 1,
+      "distancia": 7.696964006073308,
+      "recompensa": -0.06736842677232727
+    },
+    {
+      "paso": 22,
+      "accion": 1,
+      "distancia": 7.683690018907318,
+      "recompensa": -0.03363006417004702
+    },
+    {
+      "paso": 23,
+      "accion": 1,
+      "distancia": 7.6634000664716435,
+      "recompensa": 0.0014497621783716441
+    },
+    {
+      "paso": 24,
+      "accion": 1,
+      "distancia": 7.636771495208017,
+      "recompensa": 0.03314285631813138
+    },
+    {
+      "paso": 25,
+      "accion": 1,
+      "distancia": 7.6042142839451525,
+      "recompensa": 0.06278605631432352
+    },
+    {
+      "paso": 26,
+      "accion": 3,
+      "distancia": 7.573787113179246,
+      "recompensa": 0.052135853829533646
+    },
+    {
+      "paso": 27,
+      "accion": 1,
+      "distancia": 7.536996955875877,
+      "recompensa": 0.08395078651684215
+    },
+    {
+      "paso": 28,
+      "accion": 1,
+      "distancia": 7.494166225851618,
+      "recompensa": 0.11415365012129594
+    },
+    {
+      "paso": 29,
+      "accion": 1,
+      "distancia": 7.445241839474779,
+      "recompensa": 0.1446219318841969
+    },
+    {
+      "paso": 30,
+      "accion": 1,
+      "distancia": 7.39120623024286,
+      "recompensa": 0.17017804615959484
+    },
+    {
+      "paso": 31,
+      "accion": 1,
+      "distancia": 7.330790659084956,
+      "recompensa": 0.20207785578951984
+    },
+    {
+      "paso": 32,
+      "accion": 1,
+      "distancia": 7.265035915572227,
+      "recompensa": 0.22877371756364404
+    },
+    {
+      "paso": 33,
+      "accion": 1,
+      "distancia": 7.194820993400695,
+      "recompensa": 0.25107461085766014
+    },
+    {
+      "paso": 34,
+      "accion": 1,
+      "distancia": 7.119889222695236,
+      "recompensa": 0.27465885352729436
+    },
+    {
+      "paso": 35,
+      "accion": 1,
+      "distancia": 7.040893285979418,
+      "recompensa": 0.29497968357908866
+    },
+    {
+      "paso": 36,
+      "accion": 1,
+      "distancia": 6.957002780937908,
+      "recompensa": 0.31945252520755096
+    },
+    {
+      "paso": 37,
+      "accion": 1,
+      "distancia": 6.870211357221371,
+      "recompensa": 0.3339571185826863
+    },
+    {
+      "paso": 38,
+      "accion": 1,
+      "distancia": 6.781002323981003,
+      "recompensa": 0.34604516620184056
+    },
+    {
+      "paso": 39,
+      "accion": 1,
+      "distancia": 6.688738774444477,
+      "recompensa": 0.36131774768262803
+    },
+    {
+      "paso": 40,
+      "accion": 1,
+      "distancia": 6.5926114082727905,
+      "recompensa": 0.38063683085843414
+    },
+    {
+      "paso": 41,
+      "accion": 1,
+      "distancia": 6.493692855113264,
+      "recompensa": 0.39459276579763236
+    },
+    {
+      "paso": 42,
+      "accion": 1,
+      "distancia": 6.392393390839334,
+      "recompensa": 0.4064973213696478
+    },
+    {
+      "paso": 43,
+      "accion": 1,
+      "distancia": 6.28823685886026,
+      "recompensa": 0.42078265989537356
+    },
+    {
+      "paso": 44,
+      "accion": 1,
+      "distancia": 6.180975136526319,
+      "recompensa": 0.4363086116697025
+    },
+    {
+      "paso": 45,
+      "accion": 1,
+      "distancia": 6.071056903949483,
+      "recompensa": 0.4495911628841821
+    },
+    {
+      "paso": 46,
+      "accion": 1,
+      "distancia": 5.960980032124645,
+      "recompensa": 0.4503843591241875
+    },
+    {
+      "paso": 47,
+      "accion": 1,
+      "distancia": 5.848794586991121,
+      "recompensa": 0.4609272256676201
+    },
+    {
+      "paso": 48,
+      "accion": 1,
+      "distancia": 5.735603915300219,
+      "recompensa": 0.4659533584545118
+    },
+    {
+      "paso": 49,
+      "accion": 1,
+      "distancia": 5.620887994710185,
+      "recompensa": 0.47357960295016943
+    },
+    {
+      "paso": 50,
+      "accion": 1,
+      "distancia": 5.506002136734453,
+      "recompensa": 0.47442928987866184
+    },
+    {
+      "paso": 51,
+      "accion": 1,
+      "distancia": 5.389400124148047,
+      "recompensa": 0.4830100629320301
+    },
+    {
+      "paso": 52,
+      "accion": 1,
+      "distancia": 5.2717081195156865,
+      "recompensa": 0.4884600231618009
+    },
+    {
+      "paso": 53,
+      "accion": 1,
+      "distancia": 5.152879515134106,
+      "recompensa": 0.4941430219079047
+    },
+    {
+      "paso": 54,
+      "accion": 1,
+      "distancia": 5.032575246665856,
+      "recompensa": 0.5015213423412469
+    },
+    {
+      "paso": 55,
+      "accion": 1,
+      "distancia": 4.912706428811358,
+      "recompensa": 0.4993440892724911
+    },
+    {
+      "paso": 56,
+      "accion": 1,
+      "distancia": 4.793742969477853,
+      "recompensa": 0.49481729666752694
+    },
+    {
+      "paso": 57,
+      "accion": 1,
+      "distancia": 4.673041906175174,
+      "recompensa": 0.5035053165133953
+    },
+    {
+      "paso": 58,
+      "accion": 1,
+      "distancia": 4.552050627099986,
+      "recompensa": 0.5049563953759396
+    },
+    {
+      "paso": 59,
+      "accion": 1,
+      "distancia": 4.428921086575852,
+      "recompensa": 0.5156477026206675
+    },
+    {
+      "paso": 60,
+      "accion": 1,
+      "distancia": 4.304308186201983,
+      "recompensa": 0.5230645018693437
+    },
+    {
+      "paso": 61,
+      "accion": 1,
+      "distancia": 4.177429192974477,
+      "recompensa": 0.5343949661375303
+    },
+    {
+      "paso": 62,
+      "accion": 1,
+      "distancia": 4.052317233188802,
+      "recompensa": 0.5255597989283768
+    },
+    {
+      "paso": 63,
+      "accion": 1,
+      "distancia": 3.9271251699992735,
+      "recompensa": 0.5259603159476424
+    },
+    {
+      "paso": 64,
+      "accion": 1,
+      "distancia": 3.8028392973749776,
+      "recompensa": 0.5214293631214796
+    },
+    {
+      "paso": 65,
+      "accion": 1,
+      "distancia": 3.6783768775488515,
+      "recompensa": 0.5223120991306308
+    },
+    {
+      "paso": 66,
+      "accion": 1,
+      "distancia": 3.5527892549967577,
+      "recompensa": 0.5279381127604689
+    },
+    {
+      "paso": 67,
+      "accion": 1,
+      "distancia": 3.4262029600433825,
+      "recompensa": 0.5329314747668757
+    },
+    {
+      "paso": 68,
+      "accion": 1,
+      "distancia": 3.29974641591405,
+      "recompensa": 0.5322827206466619
+    },
+    {
+      "paso": 69,
+      "accion": 1,
+      "distancia": 3.1736180904152445,
+      "recompensa": 0.5306416274940285
+    },
+    {
+      "paso": 70,
+      "accion": 1,
+      "distancia": 3.048894888858556,
+      "recompensa": 0.523616007783443
+    },
+    {
+      "paso": 71,
+      "accion": 1,
+      "distancia": 2.926480969857002,
+      "recompensa": 0.5120695950077693
+    },
+    {
+      "paso": 72,
+      "accion": 1,
+      "distancia": 2.8033868222755167,
+      "recompensa": 0.5154707379074265
+    },
+    {
+      "paso": 73,
+      "accion": 1,
+      "distancia": 2.680962272447946,
+      "recompensa": 0.5121227491378534
+    },
+    {
+      "paso": 74,
+      "accion": 1,
+      "distancia": 2.5603775114863803,
+      "recompensa": 0.502923804807829
+    },
+    {
+      "paso": 75,
+      "accion": 1,
+      "distancia": 2.4411977728672407,
+      "recompensa": 0.4958986930956978
+    },
+    {
+      "paso": 76,
+      "accion": 2,
+      "distancia": 2.3326707773345423,
+      "recompensa": 0.442634977663492
+    },
+    {
+      "paso": 77,
+      "accion": 1,
+      "distancia": 2.225537892233917,
+      "recompensa": 0.43566442550312623
+    },
+    {
+      "paso": 78,
+      "accion": 2,
+      "distancia": 2.12630986987545,
+      "recompensa": 0.3961401117923359
+    },
+    {
+      "paso": 79,
+      "accion": 2,
+      "distancia": 2.0354264565852533,
+      "recompensa": 0.3544170664509828
+    },
+    {
+      "paso": 80,
+      "accion": 2,
+      "distancia": 1.953106983780211,
+      "recompensa": 0.3115973640252113
+    },
+    {
+      "paso": 81,
+      "accion": 2,
+      "distancia": 1.8792454864941104,
+      "recompensa": 0.2693074864305035
+    },
+    {
+      "paso": 82,
+      "accion": 2,
+      "distancia": 1.8121416864064435,
+      "recompensa": 0.2355190004383346
+    },
+    {
+      "paso": 83,
+      "accion": 2,
+      "distancia": 1.7528045565274875,
+      "recompensa": 0.19668564939478003
+    },
+    {
+      "paso": 84,
+      "accion": 2,
+      "distancia": 1.6990245223613438,
+      "recompensa": 0.16890017083071815
+    },
+    {
+      "paso": 85,
+      "accion": 2,
+      "distancia": 1.6511905946338776,
+      "recompensa": 0.13916963863733098
+    },
+    {
+      "paso": 86,
+      "accion": 0,
+      "distancia": 1.6025636244800294,
+      "recompensa": 0.143134850769241
+    },
+    {
+      "paso": 87,
+      "accion": 0,
+      "distancia": 1.553403200265502,
+      "recompensa": 0.14580212107263688
+    },
+    {
+      "paso": 88,
+      "accion": 0,
+      "distancia": 1.503677795084933,
+      "recompensa": 0.14862702590284557
+    },
+    {
+      "paso": 89,
+      "accion": 2,
+      "distancia": 1.458199598439733,
+      "recompensa": 0.12739098322600015
+    },
+    {
+      "paso": 90,
+      "accion": 0,
+      "distancia": 1.4093640413473516,
+      "recompensa": 0.1441777854619065
+    },
+    {
+      "paso": 91,
+      "accion": 0,
+      "distancia": 1.3553124381956505,
+      "recompensa": 0.1702580157585055
+    },
+    {
+      "paso": 92,
+      "accion": 0,
+      "distancia": 1.2959486083619562,
+      "recompensa": 0.1968191491684713
+    },
+    {
+      "paso": 93,
+      "accion": 0,
+      "distancia": 1.231871649888454,
+      "recompensa": 0.2203847923675107
+    },
+    {
+      "paso": 94,
+      "accion": 0,
+      "distancia": 1.1630521388569408,
+      "recompensa": 0.24409755515756645
+    },
+    {
+      "paso": 95,
+      "accion": 2,
+      "distancia": 1.0997338286469822,
+      "recompensa": 0.21659155104979297
+    },
+    {
+      "paso": 96,
+      "accion": 0,
+      "distancia": 1.0311326036729618,
+      "recompensa": 0.24300612487010217
+    },
+    {
+      "paso": 97,
+      "accion": 0,
+      "distancia": 0.958313740339365,
+      "recompensa": 500.264094316668
+    }
+  ]
+}

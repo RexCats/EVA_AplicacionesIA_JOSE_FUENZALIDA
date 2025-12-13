@@ -1,0 +1,251 @@
+================================================================================
+NUEVAS VARIABLES, RECOMPENSAS Y CASTIGOS PARA INCENTIVAR LLEGADA AL OBJETIVO
+================================================================================
+
+OBJETIVO:
+═════════
+Añadir incentivos agresivos y progresivos para que el agente priorice
+FUERTEMENTE llegar al objetivo y mantenerse cerca de él.
+
+================================================================================
+NUEVAS VARIABLES AÑADIDAS (parking_env.py):
+================================================================================
+
+1. factor_recompensa_proximidad_exponencial = 30.0
+   ───────────────────────────────────────────────
+   Controla la bonificación exponencial cuando el auto está muy cerca del objetivo.
+   • Mayor valor = más incentivo por estar cerca
+   • Se aplica solo cuando distancia < umbral_distancia_cercana
+
+2. umbral_distancia_cercana = 3.0 unidades
+   ────────────────────────────────────────
+   Distancia a partir de la cual se activa la bonificación exponencial.
+   • Cuando estás a menos de 3 unidades del objetivo, las recompensas crecen exponencialmente
+   • Incentiva "los últimos metros" hacia el objetivo
+
+3. penalizacion_alejamiento_fuerte = -2.0 puntos/unidad
+   ──────────────────────────────────────────────────────
+   Penalización por alejarse del mejor punto alcanzado.
+   • Castiga fuertemente "retroceder" después de acercarse
+   • Se multiplica por la diferencia con el mejor registro
+
+4. bonificacion_acercamiento_rapido = 5.0 puntos
+   ──────────────────────────────────────────────
+   Bonificación extra por reducir distancia rápidamente.
+   • Recompensa movimientos eficientes y directos
+   • Se activa cuando delta_distancia > umbral_delta_rapido
+
+5. umbral_delta_rapido = 0.5 unidades/paso
+   ────────────────────────────────────────
+   Umbral de reducción de distancia para considerar "acercamiento rápido".
+   • Si reduces más de 0.5 unidades en un paso → bonificación
+
+6. mejor_distancia_alcanzada (variable de estado)
+   ───────────────────────────────────────────────
+   Registra la menor distancia al objetivo alcanzada durante el episodio.
+   • Se actualiza cuando el agente bate su récord
+   • Usada para penalizar retrocesos
+
+7. pasos_sin_mejorar (variable de estado)
+   ──────────────────────────────────────
+   Contador de pasos sin batir el récord de cercanía.
+   • Se resetea a 0 cuando alcanza nuevo récord
+   • Incrementa en cada paso sin mejorar
+
+8. limite_pasos_sin_mejorar = 100 pasos
+   ─────────────────────────────────────
+   Máximo de pasos permitidos sin mejorar antes de penalización progresiva.
+   • Después de 100 pasos sin acercarse más, comienza penalización creciente
+
+================================================================================
+NUEVAS RECOMPENSAS Y CASTIGOS:
+================================================================================
+
+RECOMPENSA 1: BONIFICACIÓN EXPONENCIAL POR CERCANÍA EXTREMA
+════════════════════════════════════════════════════════════
+Cuando: distancia < 3.0 unidades
+Fórmula:
+   factor_cercania = (3.0 - distancia) / 3.0
+   bonificacion = 30.0 * (factor_cercania²)
+
+Ejemplos:
+   Distancia = 3.0 → bonificación = 0.0
+   Distancia = 2.0 → bonificación = 3.3 puntos
+   Distancia = 1.0 → bonificación = 13.3 puntos
+   Distancia = 0.5 → bonificación = 20.8 puntos
+   Distancia = 0.1 → bonificación = 28.1 puntos
+
+Efecto: Incentiva MASIVAMENTE los últimos metros hacia el objetivo
+
+RECOMPENSA 2: BONIFICACIÓN POR ACERCAMIENTO RÁPIDO
+════════════════════════════════════════════════════
+Cuando: delta_distancia > 0.5 (reduce más de 0.5 unidades/paso)
+Fórmula:
+   bonificacion = 5.0 * (delta_distancia / 0.5)
+
+Ejemplos:
+   Reduce 0.5 unidades → +5.0 puntos
+   Reduce 1.0 unidades → +10.0 puntos
+   Reduce 2.0 unidades → +20.0 puntos
+
+Efecto: Recompensa movimientos directos y eficientes hacia el objetivo
+
+RECOMPENSA 3: BONIFICACIÓN POR NUEVO RÉCORD PERSONAL
+═══════════════════════════════════════════════════════
+Cuando: distancia_actual < mejor_distancia_alcanzada
+Bonificación: +3.0 puntos
+
+Efecto: Motiva constantemente a batir el récord de cercanía
+
+CASTIGO 1: PENALIZACIÓN POR ESTANCAMIENTO
+═══════════════════════════════════════════
+Cuando: pasos_sin_mejorar > 100
+Fórmula:
+   penalizacion = -0.3 * (pasos_sin_mejorar - 100) / 10.0
+
+Ejemplos:
+   110 pasos sin mejorar → -0.3 puntos
+   150 pasos sin mejorar → -1.5 puntos
+   200 pasos sin mejorar → -3.0 puntos
+
+Efecto: Penaliza "dar vueltas" sin acercarse más
+
+CASTIGO 2: PENALIZACIÓN SEVERA POR ALEJARSE DEL MEJOR PUNTO
+═══════════════════════════════════════════════════════════════
+Cuando: distancia_actual > mejor_distancia + 1.0
+Fórmula:
+   diferencia = distancia_actual - mejor_distancia
+   penalizacion = -2.0 * diferencia
+
+Ejemplos:
+   Si estabas a 2.0 y ahora a 4.0 → -4.0 puntos
+   Si estabas a 1.0 y ahora a 5.0 → -8.0 puntos
+
+Efecto: Castiga SEVERAMENTE alejarse después de acercarse
+
+================================================================================
+RECOMPENSAS EXISTENTES (mantenidas):
+================================================================================
+
+✓ recompensa_proximidad = 20.0 * (1 - distancia/20)
+   → 0 a 20 puntos según cercanía general
+
+✓ recompensa_alineacion = 10.0 * (1 - error_angular/π)
+   → 0 a 10 puntos según alineación
+
+✓ recompensa_delta = 10.0 * delta_distancia
+   → Positivo si se acerca, negativo si se aleja
+
+✓ Bonificación éxito = +200.0 puntos
+   → Al lograr parking exitoso
+
+✓ Penalización por dirección contraria = -0.5 * |velocidad_contraria|
+✓ Penalización por avance mal orientado = -0.2 * velocidad * (error/π)
+✓ Penalización por quedarse quieto = -0.5 después de 30 pasos
+
+================================================================================
+FLUJO DE RECOMPENSAS TÍPICO:
+================================================================================
+
+FASE 1: Lejos del objetivo (distancia > 10)
+────────────────────────────────────────────
+Recompensas activas:
+  • Proximidad: ~5-10 puntos
+  • Delta: +10 por cada unidad que se acerca
+  • Acercamiento rápido: +5 a +20 si avanza eficientemente
+  • Nuevo récord: +3 cada vez que bate su mejor marca
+
+FASE 2: Cerca del objetivo (distancia 3-10)
+───────────────────────────────────────────
+Recompensas activas:
+  • Proximidad: ~10-15 puntos
+  • Delta: +10 por unidad
+  • Acercamiento rápido: +5 a +20
+  • Nuevo récord: +3
+  • Alineación: empieza a importar (0-10 puntos)
+
+FASE 3: Muy cerca (distancia < 3)
+──────────────────────────────────
+Recompensas activas:
+  • Proximidad: ~15-20 puntos
+  • Bonificación exponencial cercana: +3 a +28 puntos ⚡
+  • Delta: +10 por unidad
+  • Acercamiento rápido: +5 a +20
+  • Nuevo récord: +3
+  • Alineación: crítica (0-10 puntos)
+
+Castigos activos:
+  • Estancamiento: -0.3 a -3.0 si lleva >100 pasos sin mejorar
+  • Alejamiento: -2.0 por unidad si retrocede
+
+FASE 4: En el objetivo (parking exitoso)
+─────────────────────────────────────────
+Recompensa final:
+  • Proximidad: 20
+  • Alineación: 10
+  • Bonificación exponencial: ~28
+  • BONUS ÉXITO: +200
+  ────────────────────────
+  TOTAL: ~258+ puntos ⚡⚡⚡
+
+================================================================================
+COMPARACIÓN ANTES/DESPUÉS:
+================================================================================
+
+ANTES (sin nuevas recompensas):
+  Recompensa máxima por acercarse: ~50 puntos/episodio
+  Recompensa por éxito: ~230 puntos
+
+AHORA (con nuevas recompensas):
+  Recompensa máxima por acercarse: ~100-150 puntos/episodio
+  Recompensa por éxito: ~258-280 puntos
+
+  Diferencia: +100% más incentivo por acercarse al objetivo ⚡
+
+================================================================================
+AJUSTES RECOMENDADOS (si es necesario):
+================================================================================
+
+Si el agente se acerca pero no entra al rectángulo:
+  → Aumentar factor_recompensa_proximidad_exponencial a 50.0
+
+Si el agente tarda mucho en acercarse:
+  → Reducir limite_pasos_sin_mejorar a 50
+  → Aumentar bonificacion_acercamiento_rapido a 10.0
+
+Si el agente retrocede frecuentemente:
+  → Aumentar penalizacion_alejamiento_fuerte a -5.0
+
+Si el agente se queda cerca pero no entra:
+  → Mantener configuración actual (ya penaliza estancamiento)
+
+================================================================================
+NUEVAS MÉTRICAS EN INFO:
+================================================================================
+
+Para debugging y análisis, ahora info incluye:
+
+• mejor_distancia_alcanzada: float
+  → Mejor (mínima) distancia alcanzada en el episodio
+
+• pasos_sin_mejorar: int
+  → Cuántos pasos lleva sin batir récord
+
+• bonificacion_cercania: float
+  → Valor de bonificación exponencial aplicada (si aplica)
+
+• bonificacion_rapida: float
+  → Valor de bonificación por acercamiento rápido (si aplica)
+
+================================================================================
+RESULTADO ESPERADO:
+================================================================================
+
+✅ El agente aprenderá más rápido a navegar hacia el objetivo
+✅ Priorizará acercarse lo más posible antes de alinearse
+✅ Evitará alejarse una vez que haya alcanzado cercanía
+✅ Se incentivará fuertemente entrar al rectángulo verde
+✅ Las curvas de aprendizaje mostrarán convergencia más rápida
+
+================================================================================
+

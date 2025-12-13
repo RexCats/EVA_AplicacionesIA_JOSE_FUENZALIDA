@@ -1,0 +1,30 @@
+{
+  "tipo": "modelo_referencia_usuario",
+  "descripcion": "Modelo de referencia generado a partir de trayectorias exitosas del usuario",
+  "fecha_generacion": "20251211_154534",
+  "num_trayectorias_usadas": 1,
+  "mejor_trayectoria": {
+    "pasos": 445,
+    "recompensa": -1119.264396437116,
+    "timestamp": "20251211_154534"
+  },
+  "estadisticas": {
+    "recompensa_promedio": -1119.264396437116,
+    "pasos_promedio": 445.0,
+    "trayectorias_exitosas": 1
+  },
+  "distribucion_acciones": {
+    "4": 195,
+    "2": 155,
+    "0": 39,
+    "1": 8,
+    "3": 48
+  },
+  "acciones_labels": [
+    "Avanzar",
+    "Frenar",
+    "Girar Izquierda",
+    "Girar Derecha",
+    "No hacer nada"
+  ]
+}
