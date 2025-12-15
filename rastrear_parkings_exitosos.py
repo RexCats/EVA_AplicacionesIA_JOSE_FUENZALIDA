@@ -12,7 +12,6 @@ from pathlib import Path
 import gymnasium as gym
 import numpy as np
 from stable_baselines3 import PPO, DQN
-import parking_env
 
 class RastreadorParkingsExitosos:
     def __init__(self):
@@ -24,7 +23,7 @@ class RastreadorParkingsExitosos:
             # Extraer max_episode_steps desde parking_env.py para consistencia
             from parking_env import ParkingEnv
             _temp_env = ParkingEnv(render_mode=None, activar_ruido=False)
-            max_steps = int(getattr(_temp_env, 'max_pasos', 2048))
+            max_steps = int(getattr(_temp_env, 'max_pasos', 500))
             _temp_env.close()
 
             gym.register(
@@ -35,25 +34,25 @@ class RastreadorParkingsExitosos:
         except:
             pass  # Ya registrado
 
-    def evaluar_y_rastrear(self, modelo, nombre_modelo, num_episodios=50):
-        """Evalúa modelo y rastrea parkings exitosos"""
+    def evaluar_y_rastrear(self, modelo, nombre_modelo):
+        """Evalúa modelo y rastrea parkings exitosos en todos los episodios posibles según el entorno."""
+        from parking_env import ParkingEnv
+        _temp_env = ParkingEnv(render_mode=None, activar_ruido=False)
+        num_episodios = int(getattr(_temp_env, 'max_pasos', 500))
+        _temp_env.close()
         print(f"\n{'='*70}")
         print(f"EVALUANDO {nombre_modelo.upper()} Y RASTREANDO PARKINGS EXITOSOS")
         print(f"{'='*70}")
         print(f"Evaluando {num_episodios} episodios...\n")
-        
         parkings_encontrados = []
-        
         for ep in range(num_episodios):
             env = gym.make('ParkingEnv-v0', render_mode=None, activar_ruido=True)
             obs, info = env.reset()
-            
             recompensa_total = 0
             pasos = 0
             terminado = False
             truncado = False
             trayectoria = []
-            
             while not terminado and not truncado:
                 accion, _ = modelo.predict(obs, deterministic=True)
                 obs, recompensa, terminado, truncado, info = env.step(accion)
@@ -68,14 +67,21 @@ class RastreadorParkingsExitosos:
                     'distancia': float(info['distancia_al_objetivo'])
                 })
             
-            # Detectar parking exitoso usando flag explícito del entorno
-            # Y validar que la recompensa sea razonable (sistema nuevo)
-            es_exitoso = info.get('exito_parking', False)
+            # Revalidar éxito para evitar falsos positivos del modelo
+            core = env.unwrapped
+            velocidad_total = float(np.sqrt(core.velocidad_x**2 + core.velocidad_y**2))
+            distancia_objetivo = float(np.sqrt((core.objetivo_x - core.posicion_x)**2 + (core.objetivo_y - core.posicion_y)**2))
+            condiciones_exito = (
+                info.get('dentro_rectangulo', False)
+                and info.get('orientacion_correcta', False)
+                and velocidad_total < core.umbral_velocidad
+                and distancia_objetivo < core.umbral_distancia
+            )
+            es_exitoso = info.get('exito_parking', False) and condiciones_exito
 
-            # Validación adicional: recompensa debe estar en rango razonable
-            # Parkings reales con sistema nuevo: 300-700 puntos aprox
-            # Recompensas > 1000 o < 200 indican falso positivo o sistema antiguo
-            recompensa_valida = 200 <= recompensa_total <= 1000
+            # Validación adicional: recompensa en rango razonable (más estricta)
+            # Parkings reales: ~300-700 puntos. Fuera de rango se descarta.
+            recompensa_valida = 250 <= recompensa_total <= 900
 
             if es_exitoso and recompensa_valida:
                 print(f"   ✓ PARKING EXITOSO - Episodio {ep+1} ({nombre_modelo})")
@@ -104,8 +110,11 @@ class RastreadorParkingsExitosos:
                 })
             elif es_exitoso and not recompensa_valida:
                 print(f"   ⚠ FALSO POSITIVO - Episodio {ep+1} ({nombre_modelo})")
-                print(f"   Recompensa: {recompensa_total:.2f} (fuera de rango 200-1000)")
+                print(f"   Recompensa: {recompensa_total:.2f} (fuera de rango 250-900)")
                 print(f"   Descartado: recompensa anómala")
+            elif info.get('exito_parking', False) and not condiciones_exito:
+                print(f"   ⚠ FALSO POSITIVO - Episodio {ep+1} ({nombre_modelo})")
+                print(f"   Motivo: no cumple chequeo manual -> dentro:{info.get('dentro_rectangulo', False)} angulo:{info.get('orientacion_correcta', False)} vel:{velocidad_total:.2f} dist:{distancia_objetivo:.2f}")
 
             if (ep + 1) % 10 == 0:
                 print(f"Procesados {ep+1}/{num_episodios} episodios... ({len(parkings_encontrados)} exitosos)")
@@ -211,11 +220,10 @@ def main():
     modelo_dqn = DQN.load("modelos/dqn_parking/dqn_final")
     print("✓ Modelos cargados")
     
-    # Evaluar PPO
-    parkings_ppo = rastreador.evaluar_y_rastrear(modelo_ppo, "PPO", num_episodios=100)
-    
-    # Evaluar DQN
-    parkings_dqn = rastreador.evaluar_y_rastrear(modelo_dqn, "DQN", num_episodios=100)
+    # Evaluar PPO (todos los episodios posibles)
+    parkings_ppo = rastreador.evaluar_y_rastrear(modelo_ppo, "PPO")
+    # Evaluar DQN (todos los episodios posibles)
+    parkings_dqn = rastreador.evaluar_y_rastrear(modelo_dqn, "DQN")
     
     # Mostrar resumen (confirmar rastreo en ambos)
     print(f"\n{'='*70}")

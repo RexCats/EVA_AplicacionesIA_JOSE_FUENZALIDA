@@ -18,7 +18,6 @@ import sys
 import gymnasium as gym
 import numpy as np
 from stable_baselines3 import PPO, DQN
-import parking_env
 
 class VisualizadorParkingsExitosos:
     def __init__(self):
@@ -33,7 +32,7 @@ class VisualizadorParkingsExitosos:
         try:
             from parking_env import ParkingEnv
             _temp_env = ParkingEnv(render_mode=None, activar_ruido=False)
-            max_steps = int(getattr(_temp_env, 'max_pasos', 2048))
+            max_steps = int(getattr(_temp_env, 'max_pasos', 500))
             _temp_env.close()
 
             gym.register(
@@ -293,4 +292,3 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         print("\n\n Programa interrumpido por el usuario")
         sys.exit(0)
-

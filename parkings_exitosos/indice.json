@@ -1,465 +1,406 @@
 {
   "PPO": [
     {
-      "episodio": 1,
-      "archivo": "parkings_exitosos/ppo_ep1.json",
-      "recompensa": 528.0452435711475
-    },
-    {
-      "episodio": 2,
-      "archivo": "parkings_exitosos/ppo_ep2.json",
-      "recompensa": 531.9981273473385
-    },
-    {
-      "episodio": 3,
-      "archivo": "parkings_exitosos/ppo_ep3.json",
-      "recompensa": 523.8973650662315
-    },
-    {
-      "episodio": 4,
-      "archivo": "parkings_exitosos/ppo_ep4.json",
-      "recompensa": 528.5606181622171
-    },
-    {
-      "episodio": 5,
-      "archivo": "parkings_exitosos/ppo_ep5.json",
-      "recompensa": 533.6404638789719
-    },
-    {
-      "episodio": 6,
-      "archivo": "parkings_exitosos/ppo_ep6.json",
-      "recompensa": 527.5424353273729
-    },
-    {
-      "episodio": 7,
-      "archivo": "parkings_exitosos/ppo_ep7.json",
-      "recompensa": 527.1675554151269
-    },
-    {
-      "episodio": 8,
-      "archivo": "parkings_exitosos/ppo_ep8.json",
-      "recompensa": 529.4284700404413
-    },
-    {
-      "episodio": 9,
-      "archivo": "parkings_exitosos/ppo_ep9.json",
-      "recompensa": 532.8044040200845
-    },
-    {
-      "episodio": 10,
-      "archivo": "parkings_exitosos/ppo_ep10.json",
-      "recompensa": 529.2146072469174
-    },
-    {
-      "episodio": 11,
-      "archivo": "parkings_exitosos/ppo_ep11.json",
-      "recompensa": 532.7516875699878
-    },
-    {
-      "episodio": 12,
-      "archivo": "parkings_exitosos/ppo_ep12.json",
-      "recompensa": 534.8944044226314
-    },
-    {
-      "episodio": 13,
-      "archivo": "parkings_exitosos/ppo_ep13.json",
-      "recompensa": 528.2994330715128
-    },
-    {
-      "episodio": 14,
-      "archivo": "parkings_exitosos/ppo_ep14.json",
-      "recompensa": 528.531545905452
-    },
-    {
-      "episodio": 15,
-      "archivo": "parkings_exitosos/ppo_ep15.json",
-      "recompensa": 525.8925703432687
-    },
-    {
-      "episodio": 16,
-      "archivo": "parkings_exitosos/ppo_ep16.json",
-      "recompensa": 533.7677216574357
-    },
-    {
-      "episodio": 17,
-      "archivo": "parkings_exitosos/ppo_ep17.json",
-      "recompensa": 526.8209787564076
-    },
-    {
       "episodio": 18,
       "archivo": "parkings_exitosos/ppo_ep18.json",
-      "recompensa": 532.9666151599347
-    },
-    {
-      "episodio": 19,
-      "archivo": "parkings_exitosos/ppo_ep19.json",
-      "recompensa": 533.7519425833101
+      "recompensa": 366.49638457485844
     },
     {
       "episodio": 20,
       "archivo": "parkings_exitosos/ppo_ep20.json",
-      "recompensa": 534.2183887718353
-    },
-    {
-      "episodio": 21,
-      "archivo": "parkings_exitosos/ppo_ep21.json",
-      "recompensa": 528.1377283921266
-    },
-    {
-      "episodio": 22,
-      "archivo": "parkings_exitosos/ppo_ep22.json",
-      "recompensa": 526.7272111604309
+      "recompensa": 408.63602490279715
     },
     {
       "episodio": 24,
       "archivo": "parkings_exitosos/ppo_ep24.json",
-      "recompensa": 533.0235726300015
-    },
-    {
-      "episodio": 25,
-      "archivo": "parkings_exitosos/ppo_ep25.json",
-      "recompensa": 529.2333134454354
+      "recompensa": 440.87125115922674
     },
     {
       "episodio": 26,
       "archivo": "parkings_exitosos/ppo_ep26.json",
-      "recompensa": 532.8910720069961
-    },
-    {
-      "episodio": 27,
-      "archivo": "parkings_exitosos/ppo_ep27.json",
-      "recompensa": 524.4423623019187
-    },
-    {
-      "episodio": 28,
-      "archivo": "parkings_exitosos/ppo_ep28.json",
-      "recompensa": 525.6033833324616
-    },
-    {
-      "episodio": 29,
-      "archivo": "parkings_exitosos/ppo_ep29.json",
-      "recompensa": 529.4463752611609
+      "recompensa": 471.9229192989451
     },
     {
       "episodio": 30,
       "archivo": "parkings_exitosos/ppo_ep30.json",
-      "recompensa": 531.6225714493152
-    },
-    {
-      "episodio": 31,
-      "archivo": "parkings_exitosos/ppo_ep31.json",
-      "recompensa": 524.8048787583248
-    },
-    {
-      "episodio": 32,
-      "archivo": "parkings_exitosos/ppo_ep32.json",
-      "recompensa": 522.2942844974166
-    },
-    {
-      "episodio": 33,
-      "archivo": "parkings_exitosos/ppo_ep33.json",
-      "recompensa": 530.7595272482048
+      "recompensa": 395.3941185550774
     },
     {
       "episodio": 35,
       "archivo": "parkings_exitosos/ppo_ep35.json",
-      "recompensa": 529.6703726584691
-    },
-    {
-      "episodio": 36,
-      "archivo": "parkings_exitosos/ppo_ep36.json",
-      "recompensa": 522.9538806198888
-    },
-    {
-      "episodio": 37,
-      "archivo": "parkings_exitosos/ppo_ep37.json",
-      "recompensa": 532.9219569729819
-    },
-    {
-      "episodio": 38,
-      "archivo": "parkings_exitosos/ppo_ep38.json",
-      "recompensa": 534.1201895138178
-    },
-    {
-      "episodio": 39,
-      "archivo": "parkings_exitosos/ppo_ep39.json",
-      "recompensa": 536.8964496532757
-    },
-    {
-      "episodio": 40,
-      "archivo": "parkings_exitosos/ppo_ep40.json",
-      "recompensa": 530.1634275174416
+      "recompensa": 358.2479729629689
     },
     {
       "episodio": 41,
       "archivo": "parkings_exitosos/ppo_ep41.json",
-      "recompensa": 535.3434326910726
+      "recompensa": 346.7549356665972
     },
     {
       "episodio": 42,
       "archivo": "parkings_exitosos/ppo_ep42.json",
-      "recompensa": 526.1479178441626
-    },
-    {
-      "episodio": 43,
-      "archivo": "parkings_exitosos/ppo_ep43.json",
-      "recompensa": 523.986869881686
+      "recompensa": 353.1906709331899
     },
     {
       "episodio": 44,
       "archivo": "parkings_exitosos/ppo_ep44.json",
-      "recompensa": 536.5708928947624
+      "recompensa": 418.315865663217
     },
     {
       "episodio": 45,
       "archivo": "parkings_exitosos/ppo_ep45.json",
-      "recompensa": 535.0371193147375
-    },
-    {
-      "episodio": 46,
-      "archivo": "parkings_exitosos/ppo_ep46.json",
-      "recompensa": 531.9457126316238
-    },
-    {
-      "episodio": 47,
-      "archivo": "parkings_exitosos/ppo_ep47.json",
-      "recompensa": 530.6302834572638
-    },
-    {
-      "episodio": 48,
-      "archivo": "parkings_exitosos/ppo_ep48.json",
-      "recompensa": 530.8240229770471
-    },
-    {
-      "episodio": 50,
-      "archivo": "parkings_exitosos/ppo_ep50.json",
-      "recompensa": 526.3313134670591
-    },
-    {
-      "episodio": 51,
-      "archivo": "parkings_exitosos/ppo_ep51.json",
-      "recompensa": 529.4427937236964
-    },
-    {
-      "episodio": 52,
-      "archivo": "parkings_exitosos/ppo_ep52.json",
-      "recompensa": 528.2221860342414
-    },
-    {
-      "episodio": 54,
-      "archivo": "parkings_exitosos/ppo_ep54.json",
-      "recompensa": 530.9524753690304
+      "recompensa": 404.7284705744616
     },
     {
       "episodio": 55,
       "archivo": "parkings_exitosos/ppo_ep55.json",
-      "recompensa": 525.7668563519616
-    },
-    {
-      "episodio": 57,
-      "archivo": "parkings_exitosos/ppo_ep57.json",
-      "recompensa": 531.0239737403806
-    },
-    {
-      "episodio": 58,
-      "archivo": "parkings_exitosos/ppo_ep58.json",
-      "recompensa": 530.1732645367845
+      "recompensa": 360.4994089020182
     },
     {
       "episodio": 59,
       "archivo": "parkings_exitosos/ppo_ep59.json",
-      "recompensa": 531.6452115175595
-    },
-    {
-      "episodio": 60,
-      "archivo": "parkings_exitosos/ppo_ep60.json",
-      "recompensa": 531.6163112429059
-    },
-    {
-      "episodio": 61,
-      "archivo": "parkings_exitosos/ppo_ep61.json",
-      "recompensa": 533.8537767605545
-    },
-    {
-      "episodio": 63,
-      "archivo": "parkings_exitosos/ppo_ep63.json",
-      "recompensa": 536.8466312616748
+      "recompensa": 341.25769884231977
     },
     {
       "episodio": 64,
       "archivo": "parkings_exitosos/ppo_ep64.json",
-      "recompensa": 533.5549846042335
-    },
-    {
-      "episodio": 65,
-      "archivo": "parkings_exitosos/ppo_ep65.json",
-      "recompensa": 534.2286735114868
+      "recompensa": 487.1260496555741
     },
     {
       "episodio": 66,
       "archivo": "parkings_exitosos/ppo_ep66.json",
-      "recompensa": 534.2165952650543
-    },
-    {
-      "episodio": 67,
-      "archivo": "parkings_exitosos/ppo_ep67.json",
-      "recompensa": 535.5267482591363
-    },
-    {
-      "episodio": 68,
-      "archivo": "parkings_exitosos/ppo_ep68.json",
-      "recompensa": 525.0710644137245
-    },
-    {
-      "episodio": 70,
-      "archivo": "parkings_exitosos/ppo_ep70.json",
-      "recompensa": 531.7892847100544
-    },
-    {
-      "episodio": 71,
-      "archivo": "parkings_exitosos/ppo_ep71.json",
-      "recompensa": 532.6827752509553
-    },
-    {
-      "episodio": 72,
-      "archivo": "parkings_exitosos/ppo_ep72.json",
-      "recompensa": 536.9826585690901
-    },
-    {
-      "episodio": 73,
-      "archivo": "parkings_exitosos/ppo_ep73.json",
-      "recompensa": 526.8367202568152
-    },
-    {
-      "episodio": 74,
-      "archivo": "parkings_exitosos/ppo_ep74.json",
-      "recompensa": 532.8567193384587
-    },
-    {
-      "episodio": 75,
-      "archivo": "parkings_exitosos/ppo_ep75.json",
-      "recompensa": 531.3400757808223
-    },
-    {
-      "episodio": 76,
-      "archivo": "parkings_exitosos/ppo_ep76.json",
-      "recompensa": 530.5176425163003
-    },
-    {
-      "episodio": 77,
-      "archivo": "parkings_exitosos/ppo_ep77.json",
-      "recompensa": 523.7993360096948
+      "recompensa": 343.4890471270965
     },
     {
       "episodio": 78,
       "archivo": "parkings_exitosos/ppo_ep78.json",
-      "recompensa": 534.5961805189336
-    },
-    {
-      "episodio": 79,
-      "archivo": "parkings_exitosos/ppo_ep79.json",
-      "recompensa": 532.2646688433367
-    },
-    {
-      "episodio": 80,
-      "archivo": "parkings_exitosos/ppo_ep80.json",
-      "recompensa": 531.5790911471112
-    },
-    {
-      "episodio": 81,
-      "archivo": "parkings_exitosos/ppo_ep81.json",
-      "recompensa": 529.6889679224463
-    },
-    {
-      "episodio": 82,
-      "archivo": "parkings_exitosos/ppo_ep82.json",
-      "recompensa": 526.9079087066191
-    },
-    {
-      "episodio": 83,
-      "archivo": "parkings_exitosos/ppo_ep83.json",
-      "recompensa": 534.324047524613
+      "recompensa": 340.32330887338674
     },
     {
       "episodio": 84,
       "archivo": "parkings_exitosos/ppo_ep84.json",
-      "recompensa": 532.6709608481907
-    },
-    {
-      "episodio": 85,
-      "archivo": "parkings_exitosos/ppo_ep85.json",
-      "recompensa": 522.9143216463511
+      "recompensa": 367.06068859870993
     },
     {
       "episodio": 86,
       "archivo": "parkings_exitosos/ppo_ep86.json",
-      "recompensa": 535.5499107905553
-    },
-    {
-      "episodio": 87,
-      "archivo": "parkings_exitosos/ppo_ep87.json",
-      "recompensa": 534.6431544955101
-    },
-    {
-      "episodio": 88,
-      "archivo": "parkings_exitosos/ppo_ep88.json",
-      "recompensa": 525.6264618760207
+      "recompensa": 432.86910472355737
     },
     {
       "episodio": 89,
       "archivo": "parkings_exitosos/ppo_ep89.json",
-      "recompensa": 531.0541321929958
+      "recompensa": 460.86048355371906
     },
     {
       "episodio": 90,
       "archivo": "parkings_exitosos/ppo_ep90.json",
-      "recompensa": 525.2051180413574
-    },
-    {
-      "episodio": 91,
-      "archivo": "parkings_exitosos/ppo_ep91.json",
-      "recompensa": 536.1448111725861
-    },
-    {
-      "episodio": 92,
-      "archivo": "parkings_exitosos/ppo_ep92.json",
-      "recompensa": 526.69842770894
+      "recompensa": 359.0754916414652
     },
     {
       "episodio": 93,
       "archivo": "parkings_exitosos/ppo_ep93.json",
-      "recompensa": 527.0448333545783
+      "recompensa": 369.10876299956044
     },
     {
       "episodio": 94,
       "archivo": "parkings_exitosos/ppo_ep94.json",
-      "recompensa": 524.7781432884276
-    },
-    {
-      "episodio": 95,
-      "archivo": "parkings_exitosos/ppo_ep95.json",
-      "recompensa": 530.3783194810372
-    },
-    {
-      "episodio": 96,
-      "archivo": "parkings_exitosos/ppo_ep96.json",
-      "recompensa": 527.6927218159042
+      "recompensa": 349.92230618144595
     },
     {
       "episodio": 98,
       "archivo": "parkings_exitosos/ppo_ep98.json",
-      "recompensa": 533.8185172125268
+      "recompensa": 543.4492013221352
+    }
+  ],
+  "DQN": [
+    {
+      "episodio": 1,
+      "archivo": "parkings_exitosos/dqn_ep1.json",
+      "recompensa": 359.21042150663436
     },
     {
-      "episodio": 99,
-      "archivo": "parkings_exitosos/ppo_ep99.json",
-      "recompensa": 532.5258358715421
+      "episodio": 2,
+      "archivo": "parkings_exitosos/dqn_ep2.json",
+      "recompensa": 352.83954826849197
+    },
+    {
+      "episodio": 3,
+      "archivo": "parkings_exitosos/dqn_ep3.json",
+      "recompensa": 338.2753442163711
+    },
+    {
+      "episodio": 4,
+      "archivo": "parkings_exitosos/dqn_ep4.json",
+      "recompensa": 343.52268041667753
+    },
+    {
+      "episodio": 5,
+      "archivo": "parkings_exitosos/dqn_ep5.json",
+      "recompensa": 338.2743931305298
+    },
+    {
+      "episodio": 7,
+      "archivo": "parkings_exitosos/dqn_ep7.json",
+      "recompensa": 343.883179361674
+    },
+    {
+      "episodio": 8,
+      "archivo": "parkings_exitosos/dqn_ep8.json",
+      "recompensa": 342.463242901555
+    },
+    {
+      "episodio": 9,
+      "archivo": "parkings_exitosos/dqn_ep9.json",
+      "recompensa": 352.59193911035726
+    },
+    {
+      "episodio": 12,
+      "archivo": "parkings_exitosos/dqn_ep12.json",
+      "recompensa": 336.904686257468
+    },
+    {
+      "episodio": 13,
+      "archivo": "parkings_exitosos/dqn_ep13.json",
+      "recompensa": 350.47250144947157
+    },
+    {
+      "episodio": 14,
+      "archivo": "parkings_exitosos/dqn_ep14.json",
+      "recompensa": 347.0619287390137
+    },
+    {
+      "episodio": 18,
+      "archivo": "parkings_exitosos/dqn_ep18.json",
+      "recompensa": 359.22632459219915
+    },
+    {
+      "episodio": 19,
+      "archivo": "parkings_exitosos/dqn_ep19.json",
+      "recompensa": 259.08291830631987
+    },
+    {
+      "episodio": 20,
+      "archivo": "parkings_exitosos/dqn_ep20.json",
+      "recompensa": 357.7050224694517
+    },
+    {
+      "episodio": 26,
+      "archivo": "parkings_exitosos/dqn_ep26.json",
+      "recompensa": 339.96143643302986
+    },
+    {
+      "episodio": 28,
+      "archivo": "parkings_exitosos/dqn_ep28.json",
+      "recompensa": 348.620443365327
+    },
+    {
+      "episodio": 29,
+      "archivo": "parkings_exitosos/dqn_ep29.json",
+      "recompensa": 350.96903570989775
+    },
+    {
+      "episodio": 30,
+      "archivo": "parkings_exitosos/dqn_ep30.json",
+      "recompensa": 346.698938650805
+    },
+    {
+      "episodio": 33,
+      "archivo": "parkings_exitosos/dqn_ep33.json",
+      "recompensa": 341.5250649877821
+    },
+    {
+      "episodio": 35,
+      "archivo": "parkings_exitosos/dqn_ep35.json",
+      "recompensa": 348.7724146323027
+    },
+    {
+      "episodio": 37,
+      "archivo": "parkings_exitosos/dqn_ep37.json",
+      "recompensa": 358.76838971126404
+    },
+    {
+      "episodio": 38,
+      "archivo": "parkings_exitosos/dqn_ep38.json",
+      "recompensa": 341.6362524505227
+    },
+    {
+      "episodio": 39,
+      "archivo": "parkings_exitosos/dqn_ep39.json",
+      "recompensa": 336.24921796492237
+    },
+    {
+      "episodio": 40,
+      "archivo": "parkings_exitosos/dqn_ep40.json",
+      "recompensa": 357.43660862254865
+    },
+    {
+      "episodio": 42,
+      "archivo": "parkings_exitosos/dqn_ep42.json",
+      "recompensa": 333.73812068285883
+    },
+    {
+      "episodio": 43,
+      "archivo": "parkings_exitosos/dqn_ep43.json",
+      "recompensa": 345.41777572919494
+    },
+    {
+      "episodio": 46,
+      "archivo": "parkings_exitosos/dqn_ep46.json",
+      "recompensa": 353.18378411137223
+    },
+    {
+      "episodio": 48,
+      "archivo": "parkings_exitosos/dqn_ep48.json",
+      "recompensa": 345.8542052699105
+    },
+    {
+      "episodio": 50,
+      "archivo": "parkings_exitosos/dqn_ep50.json",
+      "recompensa": 344.22582050131416
+    },
+    {
+      "episodio": 53,
+      "archivo": "parkings_exitosos/dqn_ep53.json",
+      "recompensa": 348.9316181093954
+    },
+    {
+      "episodio": 54,
+      "archivo": "parkings_exitosos/dqn_ep54.json",
+      "recompensa": 337.0066056598456
+    },
+    {
+      "episodio": 55,
+      "archivo": "parkings_exitosos/dqn_ep55.json",
+      "recompensa": 344.67807887205925
+    },
+    {
+      "episodio": 56,
+      "archivo": "parkings_exitosos/dqn_ep56.json",
+      "recompensa": 339.3249894112755
+    },
+    {
+      "episodio": 58,
+      "archivo": "parkings_exitosos/dqn_ep58.json",
+      "recompensa": 351.12301580740626
+    },
+    {
+      "episodio": 59,
+      "archivo": "parkings_exitosos/dqn_ep59.json",
+      "recompensa": 340.46327791980536
+    },
+    {
+      "episodio": 60,
+      "archivo": "parkings_exitosos/dqn_ep60.json",
+      "recompensa": 354.78157760064397
+    },
+    {
+      "episodio": 62,
+      "archivo": "parkings_exitosos/dqn_ep62.json",
+      "recompensa": 350.25453206242116
+    },
+    {
+      "episodio": 64,
+      "archivo": "parkings_exitosos/dqn_ep64.json",
+      "recompensa": 359.2855247435268
+    },
+    {
+      "episodio": 66,
+      "archivo": "parkings_exitosos/dqn_ep66.json",
+      "recompensa": 357.2552987339625
+    },
+    {
+      "episodio": 68,
+      "archivo": "parkings_exitosos/dqn_ep68.json",
+      "recompensa": 354.9778834039081
+    },
+    {
+      "episodio": 69,
+      "archivo": "parkings_exitosos/dqn_ep69.json",
+      "recompensa": 351.74880486059374
+    },
+    {
+      "episodio": 70,
+      "archivo": "parkings_exitosos/dqn_ep70.json",
+      "recompensa": 347.7035361971711
+    },
+    {
+      "episodio": 71,
+      "archivo": "parkings_exitosos/dqn_ep71.json",
+      "recompensa": 334.69518439021437
+    },
+    {
+      "episodio": 72,
+      "archivo": "parkings_exitosos/dqn_ep72.json",
+      "recompensa": 357.15927499600724
+    },
+    {
+      "episodio": 73,
+      "archivo": "parkings_exitosos/dqn_ep73.json",
+      "recompensa": 326.4606126718277
+    },
+    {
+      "episodio": 74,
+      "archivo": "parkings_exitosos/dqn_ep74.json",
+      "recompensa": 343.54167889751886
+    },
+    {
+      "episodio": 77,
+      "archivo": "parkings_exitosos/dqn_ep77.json",
+      "recompensa": 356.6984893978528
+    },
+    {
+      "episodio": 81,
+      "archivo": "parkings_exitosos/dqn_ep81.json",
+      "recompensa": 349.6142467512913
+    },
+    {
+      "episodio": 83,
+      "archivo": "parkings_exitosos/dqn_ep83.json",
+      "recompensa": 331.51734344842725
+    },
+    {
+      "episodio": 86,
+      "archivo": "parkings_exitosos/dqn_ep86.json",
+      "recompensa": 356.6088382463355
+    },
+    {
+      "episodio": 87,
+      "archivo": "parkings_exitosos/dqn_ep87.json",
+      "recompensa": 346.82915858460626
+    },
+    {
+      "episodio": 88,
+      "archivo": "parkings_exitosos/dqn_ep88.json",
+      "recompensa": 356.0447209668786
+    },
+    {
+      "episodio": 90,
+      "archivo": "parkings_exitosos/dqn_ep90.json",
+      "recompensa": 348.2248429994545
+    },
+    {
+      "episodio": 91,
+      "archivo": "parkings_exitosos/dqn_ep91.json",
+      "recompensa": 348.7945453352272
+    },
+    {
+      "episodio": 94,
+      "archivo": "parkings_exitosos/dqn_ep94.json",
+      "recompensa": 339.4782619957952
+    },
+    {
+      "episodio": 97,
+      "archivo": "parkings_exitosos/dqn_ep97.json",
+      "recompensa": 353.1893934018067
+    },
+    {
+      "episodio": 98,
+      "archivo": "parkings_exitosos/dqn_ep98.json",
+      "recompensa": 341.0136267804226
     },
     {
       "episodio": 100,
-      "archivo": "parkings_exitosos/ppo_ep100.json",
-      "recompensa": 530.2061845138221
+      "archivo": "parkings_exitosos/dqn_ep100.json",
+      "recompensa": 352.31480021916036
     }
-  ],
-  "DQN": []
+  ]
 }

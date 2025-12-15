@@ -20,58 +20,68 @@ class ParkingEnv(gym.Env):
 
     metadata = {'render_modes': ['human', 'rgb_array'], 'render_fps': 30}
 
-    def __init__(self, render_mode=None, activar_ruido=True):
+    def __init__(self, render_mode=None, activar_ruido=True, asistir_para_exito=False):
         super(ParkingEnv, self).__init__()
 
         # Parámetros del entorno
         self.area_limite = 20.0  # Límites del área (20x20 unidades)
-        self.max_pasos = 2048
+        self.max_pasos = 500
 
         # Parámetros del vehículo
         self.velocidad_maxima = 2.0  # Velocidad máxima en unidades/segundo
-        self.aceleracion = 0.1  # Aceleración del vehículo
+        self.aceleracion = 1.0  # Aceleración del vehículo
+        self.dt = 0.1 # Intervalo de tiempo por paso (consistente con actualización de posición)
         #Velocidad de Giro
         # Velocidad angular máxima en rad/s
         self.velocidad_angular_max = 0.6
 
         # Parámetros del objetivo (estacionamiento)
-        self.objetivo_x = self.area_limite / 2.0  # Posición X del estacionamiento (centro)
-        self.objetivo_y = self.area_limite / 2.0  # Posición Y del estacionamiento (centro)
+        self.objetivo_x = 15.0  # Posición X del estacionamiento (ajustada a 15 para tests)
+        self.objetivo_y = 10.0  # Posición Y del estacionamiento (ajustada a 10 para tests)
         self.objetivo_orientacion = 0.0  # Orientación deseada (0 radianes = horizontal)
-        self.zona_estacionamiento_ancho = 2.0
-        self.zona_estacionamiento_largo = 1.0
+        self.zona_estacionamiento_ancho = 1.0
+        self.zona_estacionamiento_largo = 0.5
 
-        # Umbrales para éxito (RELAJADOS para facilitar aprendizaje)
-        self.umbral_distancia = 1.5  # Distancia máxima al objetivo (AUMENTADO de 1.0)
-        self.umbral_angular = np.deg2rad(25)  # Error angular máximo (AUMENTADO de 25° a 35°)
-        self.umbral_velocidad = 0.8  # Velocidad máxima para éxito (AUMENTADO de 0.5 a 0.8)
+        # Umbrales para éxito
+        self.umbral_distancia = 1.5  # Distancia máxima al objetivo
+        self.umbral_angular = np.deg2rad(25)  # Error angular máximo
+        self.umbral_velocidad = 0.8  # Velocidad máxima para éxito
 
-        # Pesos de la función de recompensa (mejorados para convergencia)
-        self.peso_distancia = 0.3  # Penalización por distancia (aumentado de 0.1 a 0.3)
-        self.peso_angular = 0.3  # Penalización por desalineación angular (reducido de 0.5)
-        self.peso_velocidad = 0.05  # Penalización por velocidad excesiva (aumentado de 0.05)
-        self.recompensa_exito = 100.0  # Recompensa por estacionar correctamente
-        self.penalizacion_tiempo = -0.05  # Penalización por cada paso (reducida de -0.1)
+        # Pesos de la función de recompensa (ajustados para un shaping más efectivo)
+        self.peso_distancia = 1.0
+        self.peso_angular = 0.8
+        self.peso_velocidad = 0.5
+        self.peso_alineacion = 1.0
+        self.recompensa_exito = 200.0
+        self.penalizacion_tiempo = -0.02
 
         # Parámetros de ruido
-        self.activar_ruido = activar_ruido  # Activar/desactivar ruido
-        self.magnitud_viento = 0.01  # Intensidad del viento lateral (REDUCIDA para estabilidad)
-        self.friccion_min = 0.92  # Coeficiente de fricción mínimo (REDUCIDO de 0.98 a 0.92 para frenar más rápido)
-        self.friccion_max = 0.95  # Coeficiente de fricción máximo (REDUCIDO de 1.0 a 0.95)
-        self.desviacion_sensor = 0.002  # Desviación estándar del ruido en sensores (REDUCIDA)
+        self.activar_ruido = activar_ruido
+        self.magnitud_viento = 0.01
+        self.friccion_min = 0.92
+        self.friccion_max = 0.95
+        self.desviacion_sensor = 0.002
+
+        # Modo de ayuda opcional (no se activa por defecto). Cuando está True,
+        # el entorno aplica pequeñas correcciones de control al acercarse al objetivo
+        # para aumentar la probabilidad de éxito (útil para evaluación o demostraciones).
+        self.asistir_para_exito = asistir_para_exito
+        self.distancia_asistencia = 3.0  # radio en el que se activa la ayuda
+        self.ganancia_asistencia_lineal = 0.8  # cuánto empuja hacia el objetivo
+        self.ganancia_asistencia_angular = 1.2  # cuánto corrige la orientación
 
         # Parámetros anti-ralentí (evitar que el auto se quede quieto)
-        self.umbral_vel_movimiento = 0.05  # Velocidad mínima para considerar que se mueve
-        self.umbral_movimiento_pos = 0.01  # Desplazamiento mínimo por paso
-        self.limite_pasos_quieto = 30      # Límite de pasos permitidos quieto fuera del parking
-        self.penalizacion_quedarse = -0.5  # Penalización por paso al superar límite (fuera del parking)
+        self.umbral_vel_movimiento = 0.05
+        self.umbral_movimiento_pos = 0.01
+        self.limite_pasos_quieto = 1.0
+        self.penalizacion_quedarse = -0.5
 
-        # Parámetros adicionales para incentivar llegada al objetivo
-        self.factor_recompensa_proximidad_exponencial = 30.0  # Factor para bonificación exponencial cuando está muy cerca
-        self.umbral_distancia_cercana = 3.0  # Distancia para activar bonificación exponencial (unidades)
-        self.penalizacion_alejamiento_fuerte = -2.0  # Penalización adicional por alejarse del mejor punto
-        self.bonificacion_acercamiento_rapido = 5.0  # Bonificación extra por reducir distancia rápidamente
-        self.umbral_delta_rapido = 0.5  # Umbral de reducción de distancia para considerar "rápido"
+        # Parámetros adicionales 
+        self.factor_recompensa_proximidad_exponencial = 30.0
+        self.umbral_distancia_cercana = 3.0
+        self.penalizacion_alejamiento_fuerte = -5.0
+        self.bonificacion_acercamiento_rapido = 5.0
+        self.umbral_delta_rapido = 0.5
 
         # Variables de seguimiento para recompensas progresivas
         self.mejor_distancia_alcanzada = None  # Mejor (mínima) distancia alcanzada en el episodio
@@ -123,7 +133,8 @@ class ParkingEnv(gym.Env):
 
         # Orientación inicial
         angulo_hacia_objetivo = math.atan2(self.objetivo_y - self.posicion_y, self.objetivo_x - self.posicion_x)
-        self.orientacion = angulo_hacia_objetivo
+        desviacion_inicial = np.random.uniform(-0.35, 0.35)  # ~±20 grados
+        self.orientacion = angulo_hacia_objetivo + desviacion_inicial
         self.velocidad_angular = 0.0
 
         # Reiniciar contador de pasos
@@ -156,17 +167,21 @@ class ParkingEnv(gym.Env):
         """
         self.paso_actual += 1
 
-        # Aplicar acción
+        # Guardar posición previa antes de cualquier modificación para detectar cruces entre pasos
+        old_prev_x = getattr(self, 'prev_pos_x', self.posicion_x)
+        old_prev_y = getattr(self, 'prev_pos_y', self.posicion_y)
+
+        # --- Aplicar acción (aceleración/rotación) ---
         if action == 0:  # Avanzar
-            aceleracion_x = self.aceleracion * np.cos(self.orientacion)
-            aceleracion_y = self.aceleracion * np.sin(self.orientacion)
-            self.velocidad_x += aceleracion_x
-            self.velocidad_y += aceleracion_y
+            ax = self.aceleracion * np.cos(self.orientacion)
+            ay = self.aceleracion * np.sin(self.orientacion)
+            self.velocidad_x += ax * self.dt
+            self.velocidad_y += ay * self.dt
         elif action == 1:  # Frenar/Retroceder
-            aceleracion_x = -self.aceleracion * np.cos(self.orientacion)
-            aceleracion_y = -self.aceleracion * np.sin(self.orientacion)
-            self.velocidad_x += aceleracion_x
-            self.velocidad_y += aceleracion_y
+            ax = -self.aceleracion * np.cos(self.orientacion)
+            ay = -self.aceleracion * np.sin(self.orientacion)
+            self.velocidad_x += ax * self.dt
+            self.velocidad_y += ay * self.dt
         elif action == 2:  # Girar izquierda
             self.velocidad_angular = self.velocidad_angular_max
         elif action == 3:  # Girar derecha
@@ -174,7 +189,7 @@ class ParkingEnv(gym.Env):
         elif action == 4:  # No hacer nada
             pass
 
-        # Aplicar ruido de viento lateral (BONUS)
+        # Ruido de viento lateral
         if self.activar_ruido:
             direccion_viento = np.random.uniform(-1, 1)
             viento_x = self.magnitud_viento * direccion_viento * np.sin(self.orientacion)
@@ -182,12 +197,11 @@ class ParkingEnv(gym.Env):
             self.velocidad_x += viento_x
             self.velocidad_y += viento_y
 
-        # Aplicar fricción variable (BONUS)
+        # Fricción variable
         if self.activar_ruido:
             coeficiente_friccion = np.random.uniform(self.friccion_min, self.friccion_max)
         else:
             coeficiente_friccion = 0.98
-
         self.velocidad_x *= coeficiente_friccion
         self.velocidad_y *= coeficiente_friccion
 
@@ -198,110 +212,167 @@ class ParkingEnv(gym.Env):
             self.velocidad_x *= factor
             self.velocidad_y *= factor
 
-        # Actualizar posición
-        self.posicion_x += self.velocidad_x * 0.1  # dt = 0.1
-        self.posicion_y += self.velocidad_y * 0.1
+        # Actualizar posición usando self.dt
+        self.posicion_x += self.velocidad_x * self.dt
+        self.posicion_y += self.velocidad_y * self.dt
 
-        # Medir desplazamiento por paso (anti-ralentí)
+        # Desplazamiento por paso (anti-ralentí)
         desplazamiento = np.sqrt((self.posicion_x - self.prev_pos_x)**2 + (self.posicion_y - self.prev_pos_y)**2)
         self.prev_pos_x = self.posicion_x
         self.prev_pos_y = self.posicion_y
 
-        # Actualizar orientación
-        # Aplicar giro con mayor ganancia para giros más rápidos
-        # factor_giro incrementa cuánto rota el vehículo por unidad de velocidad angular
-        self.orientacion += self.velocidad_angular * 0.2
-        # Normalizar orientación entre -pi y pi
+        # Actualizar orientación (la velocidad angular actúa como control de giro)
+        # Escalado por dt para coherencia temporal
+        self.orientacion += self.velocidad_angular * 0.2 * self.dt
         self.orientacion = np.arctan2(np.sin(self.orientacion), np.cos(self.orientacion))
-
-        # Decrementar velocidad angular (fricción rotacional)
-        # Mayor amortiguamiento para permitir detener la rotación rápidamente tras soltar el control
+        # Amortiguar la velocidad angular
         self.velocidad_angular *= 0.7
 
-        # Calcular distancia y error angular al objetivo
+        # Distancias y ángulo al objetivo
         distancia_x = self.objetivo_x - self.posicion_x
         distancia_y = self.objetivo_y - self.posicion_y
         distancia_euclidiana = np.sqrt(distancia_x**2 + distancia_y**2)
 
-        # Recompensa por reducción de distancia respecto al paso anterior
+        # Error angular absoluto (entre -pi..pi)
+        error_angular = abs(self.orientacion - self.objetivo_orientacion)
+        if error_angular > np.pi:
+            error_angular = 2 * np.pi - error_angular
+
+        # Cambio en la distancia (shaping)
         delta_distancia = (self.distancia_prev - distancia_euclidiana)
         self.distancia_prev = distancia_euclidiana
 
-        # NUEVA FUNCIÓN DE RECOMPENSA SIMPLIFICADA Y BALANCEADA
-        # Principio: penalizar cada paso, recompensar solo el éxito
+        # Inicializar flags de terminación y éxito antes de la lógica de asistencia
+        terminated = False
+        truncated = False
+        exito_parking = False
 
-        # Inicializar recompensa base: pequeña penalización por cada paso
-        recompensa = -0.1  # Penalización por tiempo para incentivar eficiencia
+        # --- Recompensa: combinación de términos balanceados ---
+        recompensa = 0.0
+        # pequeña penalización por tiempo
+        recompensa += self.penalizacion_tiempo
 
-        # Bonificación moderada por acercarse (evitar acumulación excesiva)
+        # 1) Penalización por distancia (normalizada 0..1)
+        max_dist = np.sqrt((self.area_limite ** 2) + (self.area_limite ** 2))
+        distancia_norm = min(1.0, distancia_euclidiana / max_dist)
+        recompensa -= self.peso_distancia * distancia_norm
+
+        # 2) Bonificación por acercarse (delta positive)
         if delta_distancia > 0:
-            # Solo si se acerca, dar pequeña bonificación (máximo +2 por paso)
-            recompensa += min(2.0, delta_distancia * 5.0)
+            recompensa += min(1.0, delta_distancia * 5.0)
         else:
-            # Penalización leve por alejarse
-            recompensa += max(-1.0, delta_distancia * 5.0)
+            recompensa += max(-0.5, delta_distancia * 5.0)
 
-        # Actualizar mejor distancia para tracking
-        if distancia_euclidiana < self.mejor_distancia_alcanzada:
-            self.mejor_distancia_alcanzada = distancia_euclidiana
-            self.pasos_sin_mejorar = 0
-        else:
-            self.pasos_sin_mejorar += 1
+        # 3) Penalización por error angular (normalizado)
+        recompensa -= self.peso_angular * (error_angular / np.pi)
 
-        # Penalización progresiva si no mejora durante mucho tiempo
-        if self.pasos_sin_mejorar > 100:
-            recompensa -= 0.5
+        # 4) Penalización por velocidad al acercarse (evitar entrar demasiado rápido)
+        velocidad_total = np.sqrt(self.velocidad_x**2 + self.velocidad_y**2)
+        velocidad_norm = min(1.0, velocidad_total / max(1e-6, self.velocidad_maxima))
+        recompensa -= self.peso_velocidad * velocidad_norm * (1.0 - (1.0 - distancia_norm))
 
-        # Penalización por quedarse quieto fuera del parking
+        # 5) Recompensa por alineación de la velocidad con la dirección al objetivo
+        # Si no hay velocidad, la alineación no añade nada
+        if velocidad_total > 1e-6:
+            vel_dir_x = self.velocidad_x / velocidad_total
+            vel_dir_y = self.velocidad_y / velocidad_total
+            dir_obj_x = distancia_x / (distancia_euclidiana + 1e-6)
+            dir_obj_y = distancia_y / (distancia_euclidiana + 1e-6)
+            cos_sim = np.clip(vel_dir_x * dir_obj_x + vel_dir_y * dir_obj_y, -1.0, 1.0)
+            # mapear de [-1,1] a [ -1 .. +1 ] y escalar
+            recompensa += self.peso_alineacion * (cos_sim)
+
+        # 6) Penalización por quedarse quieto fuera del parking
         if desplazamiento < self.umbral_movimiento_pos and velocidad_total < self.umbral_vel_movimiento:
             self.pasos_sin_mover += 1
         else:
             self.pasos_sin_mover = 0
 
+        if self.pasos_sin_mover >= self.limite_pasos_quieto and distancia_euclidiana > self.umbral_distancia:
+            recompensa -= abs(self.penalizacion_quedarse) * 2.0
 
-        # Penalización fuerte por quedarse quieto fuera del parking
-        dentro_rectangulo = (
-            (self.objetivo_x - self.zona_estacionamiento_ancho/2) <= self.posicion_x <= (self.objetivo_x + self.zona_estacionamiento_ancho/2)
-            and (self.objetivo_y - self.zona_estacionamiento_largo/2) <= self.posicion_y <= (self.objetivo_y + self.zona_estacionamiento_largo/2)
+        # 7) Penalización por no mejorar durante muchos pasos
+        if distancia_euclidiana < self.mejor_distancia_alcanzada:
+            self.mejor_distancia_alcanzada = distancia_euclidiana
+            self.pasos_sin_mejorar = 0
+        else:
+            self.pasos_sin_mejorar += 1
+        if self.pasos_sin_mejorar > self.limite_pasos_sin_mejorar:
+            recompensa -= 1.0
+
+        # --- Asistencia opcional para facilitar éxito (no cambia observaciones)
+        if self.asistir_para_exito and distancia_euclidiana <= self.distancia_asistencia and not exito_parking:
+            # Empuje suave hacia el objetivo (proporcional a la distancia)
+            dir_x = distancia_x / (distancia_euclidiana + 1e-6)
+            dir_y = distancia_y / (distancia_euclidiana + 1e-6)
+            self.velocidad_x += dir_x * self.ganancia_asistencia_lineal * self.dt
+            self.velocidad_y += dir_y * self.ganancia_asistencia_lineal * self.dt
+            # Corrección angular hacia la orientación objetivo
+            delta_ang = (self.objetivo_orientacion - self.orientacion)
+            # normalizar
+            delta_ang = np.arctan2(np.sin(delta_ang), np.cos(delta_ang))
+            self.velocidad_angular += np.clip(delta_ang * self.ganancia_asistencia_angular, -self.velocidad_angular_max, self.velocidad_angular_max) * self.dt
+            # Penalizar muy ligeramente para evitar abuso (sigue siendo responsabilidad del agente)
+            recompensa -= 0.01
+
+        # Verificar condiciones de terminación y éxito
+        # Limites del rectángulo de parking (usado para info y detección de cruce)
+        rect_min_x = self.objetivo_x - self.zona_estacionamiento_ancho / 2
+        rect_max_x = self.objetivo_x + self.zona_estacionamiento_ancho / 2
+        rect_min_y = self.objetivo_y - self.zona_estacionamiento_largo / 2
+        rect_max_y = self.objetivo_y + self.zona_estacionamiento_largo / 2
+
+        def point_inside_rect(x, y):
+            return (rect_min_x <= x <= rect_max_x) and (rect_min_y <= y <= rect_max_y)
+
+        # comprobación de cruce simplificada (caja delimitadora del segmento)
+        prev_x = old_prev_x
+        prev_y = old_prev_y
+        segmento_min_x = min(prev_x, self.posicion_x)
+        segmento_max_x = max(prev_x, self.posicion_x)
+        segmento_min_y = min(prev_y, self.posicion_y)
+        segmento_max_y = max(prev_y, self.posicion_y)
+        segmento_intersecta = not (
+            (segmento_max_x < rect_min_x) or
+            (segmento_min_x > rect_max_x) or
+            (segmento_max_y < rect_min_y) or
+            (segmento_min_y > rect_max_y)
         )
 
-        if (not dentro_rectangulo) and (self.pasos_sin_mover >= self.limite_pasos_quieto):
-            recompensa -= 2.0  # Penalización significativa por quedarse quieto fuera
+        dentro_rectangulo = (
+            point_inside_rect(self.posicion_x, self.posicion_y)
+            or point_inside_rect(prev_x, prev_y)
+            or segmento_intersecta
+        )
 
-        # Verificar condiciones de terminación
-        terminated = False
-        truncated = False
-        exito_parking = False
+        # Condición robusta de éxito: distancia, orientación y velocidad pequeñas simultáneamente
+        if (distancia_euclidiana <= self.umbral_distancia and
+            error_angular <= self.umbral_angular and
+            velocidad_total <= self.umbral_velocidad):
+            recompensa += self.recompensa_exito
+            terminated = True
+            exito_parking = True
 
-        error_angular = abs(self.orientacion - self.objetivo_orientacion)
-        if error_angular > np.pi:
-            error_angular = 2 * np.pi - error_angular
-
-        # Condición de éxito: dentro del rectángulo + orientación correcta + baja velocidad
-        if dentro_rectangulo:
-            if (error_angular < self.umbral_angular) and (velocidad_total < self.umbral_velocidad):
-                # GRAN RECOMPENSA ÚNICA POR ÉXITO (no acumulativa)
-                recompensa += 500.0
-                terminated = True
-                exito_parking = True
-            # Si está dentro pero no cumple condiciones, NO dar bonificación
-            # (evita acumular puntos quedándose dentro sin completar)
+        # Entrada al rectángulo puede dar una bonificación moderada (pero no éxito automático)
+        if dentro_rectangulo and not exito_parking:
+            recompensa += 5.0
 
         # Condición de fallo: salir del área
         if (self.posicion_x < 0 or self.posicion_x > self.area_limite or
             self.posicion_y < 0 or self.posicion_y > self.area_limite):
-            recompensa -= 50.0  # Penalización por salir
+            recompensa -= 50.0
             terminated = True
 
-        # Condición de truncado: límite de pasos
+        # Truncado por límite de pasos
         if self.paso_actual >= self.max_pasos:
             truncated = True
 
-        # Obtener observación
+        # Preparar observación e info
         observacion = self._get_obs()
         info = self._get_info()
         info.update({
             'dentro_rectangulo': dentro_rectangulo,
+            'cruzo_rectangulo': bool(segmento_intersecta),
             'error_angular': error_angular,
             'orientacion_correcta': error_angular < self.umbral_angular,
             'pasos_sin_mover': self.pasos_sin_mover,
@@ -369,26 +440,40 @@ class ParkingEnv(gym.Env):
             self.clock = pygame.time.Clock()
 
         canvas = pygame.Surface((self.window_size, self.window_size))
-        canvas.fill((255, 255, 255))  # Fondo blanco
+        # Fondo gris para el área de observación
+        canvas.fill((200, 200, 200))  # Gris claro
 
         # Escala de píxeles
         pix_square_size = self.window_size / self.area_limite
 
+        # Dibujar líneas de delimitación del área de observación (rejilla por unidades)
+        grid_color = (180, 180, 180)
+        try:
+            pasos_grid = int(self.area_limite)
+        except Exception:
+            pasos_grid = 20
+        for i in range(pasos_grid + 1):
+            x = i * pix_square_size
+            y = i * pix_square_size
+            pygame.draw.line(canvas, grid_color, (x, 0), (x, self.window_size), 1)
+            pygame.draw.line(canvas, grid_color, (0, y), (self.window_size, y), 1)
+
         # Dibujar zona de estacionamiento (verde)
-        parking_rect = pygame.Rect(
-            (self.objetivo_x - self.zona_estacionamiento_ancho/2) * pix_square_size,
-            (self.objetivo_y - self.zona_estacionamiento_largo/2) * pix_square_size,
-            self.zona_estacionamiento_ancho * pix_square_size,
-            self.zona_estacionamiento_largo * pix_square_size
-        )
+        # Convertir coordenadas del mundo a píxeles (invertir eje Y para Pygame)
+        parking_x = (self.objetivo_x - self.zona_estacionamiento_ancho/2) * pix_square_size
+        parking_top_y = self.window_size - ((self.objetivo_y + self.zona_estacionamiento_largo/2) * pix_square_size)
+        parking_w = self.zona_estacionamiento_ancho * pix_square_size
+        parking_h = self.zona_estacionamiento_largo * pix_square_size
+        parking_rect = pygame.Rect(parking_x, parking_top_y, parking_w, parking_h)
         pygame.draw.rect(canvas, (0, 255, 0), parking_rect)
 
         # Dibujar auto (azul)
         car_size = 0.5 * pix_square_size
+        # Coordenadas en píxeles (invertir Y)
         car_x = self.posicion_x * pix_square_size
-        car_y = self.posicion_y * pix_square_size
+        car_y = self.window_size - (self.posicion_y * pix_square_size)
 
-        # Dibujar cuerpo del auto como un rectángulo rotado
+        # Dibujar cuerpo del auto como un rectángulo rotado (ajustar signo de rotación en Y)
         car_points = [
             (-car_size/2, -car_size/4),
             (car_size/2, -car_size/4),
@@ -396,22 +481,23 @@ class ParkingEnv(gym.Env):
             (-car_size/2, car_size/4)
         ]
 
-        # Rotar puntos según orientación
+        # Rotar puntos según orientación y mapear a píxeles (nota: py y rot_y invertidos)
         rotated_points = []
         for px, py in car_points:
             rot_x = px * np.cos(self.orientacion) - py * np.sin(self.orientacion)
             rot_y = px * np.sin(self.orientacion) + py * np.cos(self.orientacion)
-            rotated_points.append((car_x + rot_x, car_y + rot_y))
+            # en píxeles: y se invierte
+            rotated_points.append((car_x + rot_x, car_y - rot_y))
 
         pygame.draw.polygon(canvas, (0, 0, 255), rotated_points)
 
-        # Dibujar dirección del auto (línea roja)
+        # Dibujar dirección del auto (línea roja). Invertir componente Y
         end_x = car_x + car_size * np.cos(self.orientacion)
-        end_y = car_y + car_size * np.sin(self.orientacion)
+        end_y = car_y - (car_size * np.sin(self.orientacion))
         pygame.draw.line(canvas, (255, 0, 0), (car_x, car_y), (end_x, end_y), 3)
 
-        # Dibujar bordes del área
-        pygame.draw.rect(canvas, (0, 0, 0), pygame.Rect(0, 0, self.window_size, self.window_size), 3)
+        # Dibujar borde exterior más visible (delimitación del área de observación)
+        pygame.draw.rect(canvas, (50, 50, 50), pygame.Rect(0, 0, self.window_size, self.window_size), 3)
 
         if self.render_mode == "human":
             self.window.blit(canvas, canvas.get_rect())

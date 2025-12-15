@@ -1,24 +1,23 @@
 {
   "tipo": "modelo_referencia_usuario",
   "descripcion": "Modelo de referencia generado a partir de trayectorias exitosas del usuario",
-  "fecha_generacion": "20251211_154534",
+  "fecha_generacion": "20251214_180307",
   "num_trayectorias_usadas": 1,
   "mejor_trayectoria": {
-    "pasos": 445,
-    "recompensa": -1119.264396437116,
-    "timestamp": "20251211_154534"
+    "pasos": 272,
+    "recompensa": 1000319.3794079359,
+    "timestamp": "20251214_180307"
   },
   "estadisticas": {
-    "recompensa_promedio": -1119.264396437116,
-    "pasos_promedio": 445.0,
+    "recompensa_promedio": 1000319.3794079359,
+    "pasos_promedio": 272.0,
     "trayectorias_exitosas": 1
   },
   "distribucion_acciones": {
-    "4": 195,
-    "2": 155,
-    "0": 39,
-    "1": 8,
-    "3": 48
+    "4": 258,
+    "0": 6,
+    "3": 6,
+    "2": 2
   },
   "acciones_labels": [
     "Avanzar",

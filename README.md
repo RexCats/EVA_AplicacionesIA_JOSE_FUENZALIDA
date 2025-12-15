@@ -18,7 +18,7 @@ El entorno incluye elementos de robustez como viento lateral, fricción variable
 ## REQUISITOS DEL SISTEMA
 
 - Python 3.9 o superior
-- Solo CPU (no requiere GPU)
+- CPU suficiente; GPU opcional para acelerar entrenamientos
 - 4GB RAM mínimo recomendado
 - Sistema operativo: Linux, Windows o macOS
 
@@ -42,8 +42,6 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Nota: El entorno virtual ya está creado y configurado. Solo necesitas activarlo con `source venv/bin/activate`
-
 ## ORDEN DE EJECUCIÓN
 
 ### OPCIÓN A: SCRIPT INTERACTIVO (RECOMENDADO)
@@ -53,7 +51,7 @@ python ejecutar_proyecto.py
 Script interactivo con menú de opciones que permite:
 - Elegir qué algoritmo entrenar (PPO, DQN o ambos)
 - Activar/desactivar visualización Pygame
-- Evaluar modelos automáticamente
+- Evaluar modelos automáticamente (ahora llama directamente a `evaluate_policy.py` con argumentos)
 - Ver logs con TensorBoard
 
 ### OPCIÓN B: EJECUCIÓN MANUAL
@@ -62,14 +60,39 @@ Script interactivo con menú de opciones que permite:
 ```bash
 python train_parking.py
 ```
-Entrena dos modelos (PPO y DQN) durante ~35-45 minutos en CPU.
-Genera modelos entrenados en carpeta `modelos/` y logs en `logs/`.
+Entrena los modelos (PPO y DQN). Por defecto los entrenamientos usan:
+- Pasos totales por algoritmo: 150,000 pasos
+- `max_pasos` por episodio (límite): 500 pasos
+- PPO `n_steps` (pasos entre actualizaciones): 500
+
+El tiempo de entrenamiento en CPU depende del hardware; con los valores por defecto se estima entre ~20-40 minutos en CPU (varía según máquina).
+
+Los modelos entrenados y checkpoints se guardan en `modelos/` y los logs en `logs/`.
 
 #### 2. EVALUACIÓN (ejecutar después del entrenamiento)
+Ahora `evaluate_policy.py` soporta una pequeña CLI para elegir cuántos episodios evaluar.
+
+Comportamiento por defecto (si no se pasan argumentos):
 ```bash
 python evaluate_policy.py
 ```
-Evalúa ambos modelos, muestra episodios con Pygame y genera métricas comparativas.
+Esto ejecuta 100 episodios por modelo y genera `evaluacion_comparativa.png` y JSONs de episodios exitosos en `parkings_exitosos/`.
+
+Opciones útiles:
+- Evaluar ALL (usar el máximo de episodios según `parking_env.max_pasos`):
+```bash
+python evaluate_policy.py --episodes ALL
+# o
+python evaluate_policy.py -e all
+```
+- Evaluar un número específico de episodios (ejemplo 50) y visualizar 2 episodios por modelo:
+```bash
+python evaluate_policy.py --episodes 50 --visualize 2
+# o
+python evaluate_policy.py -e 50 -v 2
+```
+
+Desde el menú interactivo (`ejecutar_proyecto.py`) la opción de evaluación ahora llama directamente a `evaluate_policy.py` con `--episodes 100` por defecto y pasa el número de episodios a visualizar según la selección del usuario.
 
 #### 3. VISUALIZAR LOGS DE TENSORBOARD (opcional)
 ```bash
@@ -81,17 +104,17 @@ Abre navegador en http://localhost:6006 para ver gráficos detallados.
 
 ### Archivos principales:
 - `ejecutar_proyecto.py`: Script interactivo con menú de opciones (RECOMENDADO)
-- `parking_env.py`: Entorno Gymnasium personalizado con física del vehículo
-- `train_parking.py`: Script de entrenamiento para PPO y DQN
-- `evaluate_policy.py`: Script de evaluación y visualización
+- `parking_env.py`: Entorno Gymnasium personalizado con física del vehículo (parámetro `max_pasos` por defecto = 500)
+- `train_parking.py`: Script de entrenamiento para PPO y DQN (por defecto 150,000 pasos)
+- `evaluate_policy.py`: Script de evaluación y visualización. Ahora acepta `--episodes/-e` y `--visualize/-v`.
 - `requirements.txt`: Dependencias del proyecto
 - `README.md`: Este archivo
 
 ### Archivos generados (después de ejecutar):
 - `modelos/`: Modelos entrenados (.zip)
 - `logs/`: Logs de TensorBoard
-- `comparacion_entrenamiento.png`: Gráfico de entrenamiento
 - `evaluacion_comparativa.png`: Gráfico de evaluación
+- `parkings_exitosos/`: JSONs con episodios exitosos guardados
 
 ## ESTRUCTURA DEL ENTORNO
 
@@ -169,25 +192,24 @@ Durante el entrenamiento, cada 10,000 pasos:
 4. **Guardado**: Si es mejor, se guarda en `modelos/[algoritmo]/mejor/`
 
 **Archivos guardados:**
-- `modelos/ppo_parking/ppo_final.zip` - Modelo PPO final (tras 200k pasos)
+- `modelos/ppo_parking/ppo_final.zip` - Modelo PPO final (tras el número de pasos configurado)
 - `modelos/ppo_parking/mejor/best_model.zip` - Mejor modelo PPO encontrado
-- `modelos/dqn_parking/dqn_final.zip` - Modelo DQN final (tras 200k pasos)
+- `modelos/dqn_parking/dqn_final.zip` - Modelo DQN final (tras el número de pasos configurado)
 - `modelos/dqn_parking/mejor/best_model.zip` - Mejor modelo DQN encontrado
 
 **Checkpoints intermedios:**
-- Se guardan checkpoints cada 50,000 pasos
+- Se guardan checkpoints cada 50,000 pasos (configurable)
 - Permite reanudar el entrenamiento si se interrumpe
-- Ejemplo: `modelos/ppo_parking/ppo_parking_50000_steps.zip`
 
-### Métricas de Evaluación
+## MÉTRICAS DE EVALUACIÓN
 
 Para cada evaluación se registra:
-- **Recompensa promedio**: Suma de recompensas en los 5 episodios
+- **Recompensa promedio**: Suma de recompensas en los episodios considerados
 - **Tasa de éxito**: Porcentaje de episodios con parking exitoso
 - **Longitud promedio**: Pasos promedio por episodio
 - **Varianza**: Consistencia del rendimiento
 
-### Comparación entre Modelos
+## COMPARACIÓN ENTRE MODELOS
 
 El sistema puede evaluar diferentes configuraciones:
 - **Modelo entrenado**: Usa la política aprendida
@@ -220,7 +242,7 @@ python device_detector.py
 - Capacidad de cómputo del GPU
 
 ### Impacto en el rendimiento:
-- **Con GPU NVIDIA**: ~10-50x más rápido que CPU (dependiendo del modelo)
+- **Con GPU NVIDIA**: Acelera notablemente el entrenamiento (según hardware)
 - **Con CPU**: Entrenamiento más lento pero completamente funcional
 - **Detección automática**: El sistema selecciona el dispositivo más rápido disponible
 
@@ -248,13 +270,14 @@ pip install torch torchvision torchaudio --index-url https://download.pytorch.or
 - Tipo: On-policy
 - Learning rate: 3e-4
 - Batch size: 64
-- Pasos totales: 200,000
+- Pasos totales por defecto: 150,000
+- n_steps (pasos entre actualizaciones): 500
 
 ### DQN (Deep Q-Network)
 - Tipo: Off-policy
 - Learning rate: 1e-4
 - Buffer size: 100,000
-- Pasos totales: 200,000
+- Pasos totales por defecto: 150,000
 
 ## RESULTADOS ESPERADOS
 
@@ -283,5 +306,4 @@ Para reproducibilidad exacta, usar la misma semilla aleatoria (ya configurada en
 - La visualización con Pygame puede ralentizar la evaluación
 - Los modelos son completamente reproducibles
 - Todas las variables están en español con comentarios explicativos
-- Entrenamiento más rápido con GPU NVIDIA (10-50x más rápido)
-
+- Entrenamiento más rápido con GPU NVIDIA (si está disponible)

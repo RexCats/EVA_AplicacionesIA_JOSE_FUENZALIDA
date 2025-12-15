@@ -7,8 +7,8 @@ ORDEN DE EJECUCIÓN: 2° (después de instalar dependencias)
 Comando: python train_parking.py
 
 El script:
-- Entrena modelo PPO por 500,000 pasos
-- Entrena modelo SAC por 500,000 pasos
+- Entrena modelo PPO por 150,000 pasos
+- Entrena modelo SAC por 150,000 pasos
 - Guarda modelos en carpeta 'modelos/'
 - Genera logs para TensorBoard en carpeta 'logs/'
 - Crea gráficos comparativos de rendimiento
@@ -76,7 +76,7 @@ try:
     gym.register(
         id='ParkingEnv-v0',
         entry_point='parking_env:ParkingEnv',
-        max_episode_steps=2048,  # Usar el mismo valor que en parking_env.py
+        max_episode_steps=500,  # Usar el mismo valor que en parking_env.py
     )
 except:
     pass  # Ya registrado
@@ -92,7 +92,7 @@ semilla = 42  # Semilla aleatoria para reproducibilidad en diferentes PCs
 np.random.seed(semilla)
 
 # Parámetros de entrenamiento
-pasos_totales = 500000  # Total de pasos de entrenamiento para cada algoritmo
+pasos_totales = 150000  # Total de pasos de entrenamiento para cada algoritmo
 frecuencia_guardado = 50000  # Guardar modelo cada 50k pasos
 frecuencia_evaluacion = 10000  # Evaluar modelo cada 10k pasos
 episodios_evaluacion = 5  # Número de episodios para evaluación intermedia
@@ -176,15 +176,18 @@ print("Algoritmo: Proximal Policy Optimization (on-policy)")
 print("Hiperparámetros:")
 print("  - Learning rate: 3e-4")
 print("  - Batch size: 64")
-print("  - N steps: 2048")
+print("  - N steps: 500")
 print("="*60)
 
 # Configurar y entrenar modelo PPO con hiperparámetros optimizados
+device_ppo = 'cpu'  # Forzar CPU para PPO con MlpPolicy
+print(f"Nota: PPO usará dispositivo: {device_ppo} (MlpPolicy recomendado en CPU para mayor rendimiento)")
+
 modelo_ppo = PPO(
     'MlpPolicy',  # Red neuronal multicapa
     env_ppo,
     learning_rate=3e-4,
-    n_steps=2048,  # Pasos antes de actualizar política (REDUCIDO para actualizaciones más frecuentes)
+    n_steps=500,  # Pasos antes de actualizar política (REDUCIDO para actualizaciones más frecuentes)
     batch_size=256,  # Tamaño de lote (AUMENTADO de 64 a 128)
     n_epochs=15,  # Épocas de optimización (AUMENTADO de 10 a 15)
     gamma=0.995,  # Factor de descuento (AUMENTADO de 0.99 a 0.995 - más visión a largo plazo)
@@ -194,7 +197,7 @@ modelo_ppo = PPO(
     verbose=1,  # Mostrar información durante entrenamiento
     tensorboard_log="logs/ppo",
     seed=semilla,
-    device=dispositivo  # Usar dispositivo detectado automáticamente (GPU o CPU)
+    device=device_ppo  # Forzar CPU para PPO con MlpPolicy
 )
 
 print("\nIniciando entrenamiento PPO...")
@@ -238,6 +241,7 @@ modelo_dqn = DQN(
     seed=semilla,
     device=dispositivo  # Usar dispositivo detectado automáticamente (GPU o CPU)
 )
+print("Nota: DQN usa el dispositivo detectado. DQN puede aprovechar GPU para redes grandes, pero para pequeñas MLP la CPU puede ser igual o más rápida.")
 
 print("\nIniciando entrenamiento DQN...")
 modelo_dqn.learn(

@@ -21,11 +21,11 @@ import torch
 from device_detector import obtener_dispositivo, mostrar_info_dispositivo
 
 # Configuración global de entrenamiento (usar en scripts temporales)
-pasos_totales = 500000  # Total de pasos de entrenamiento por algoritmo
+pasos_totales = 150000  # Total de pasos de entrenamiento por algoritmo
 frecuencia_guardado = 50000  # Guardar modelo cada 50k pasos
 frecuencia_evaluacion = 10000  # Evaluar cada 10k pasos
 episodios_evaluacion = 5  # Episodios para evaluación intermedia
-max_episode_steps = 2048  # Debe coincidir con parking_env.max_pasos
+max_episode_steps = 500  # Debe coincidir con parking_env.max_pasos
 
 def limpiar_consola():
     """Limpia la consola según el sistema operativo"""
@@ -43,13 +43,17 @@ def limpiar_consola():
 def mostrar_banner():
     """Muestra el banner principal del proyecto"""
     dispositivo = obtener_dispositivo()
-    dispositivo_str = f"GPU ({torch.cuda.get_device_name(0)})" if dispositivo == 'cuda' else "CPU"
-
-    print("="*70)
-    print(" " * 10 + "AGENTE DE RL PARA ESTACIONAMIENTO DE AUTO EN 2D")
-    print("="*70)
-    print(f"Dispositivo: {dispositivo_str}")
-    print()
+    # Mostrar información detallada del dispositivo para diagnóstico
+    try:
+        mostrar_info_dispositivo()
+    except Exception:
+        # Fallback: solo mostrar el dispositivo seleccionado
+        dispositivo_str = f"GPU ({torch.cuda.get_device_name(0)})" if dispositivo == 'cuda' else "CPU"
+        print("="*70)
+        print(" " * 10 + "AGENTE DE RL PARA ESTACIONAMIENTO DE AUTO EN 2D")
+        print("="*70)
+        print(f"Dispositivo: {dispositivo_str}")
+        print()
 
 def mostrar_menu_principal():
     """Muestra el menú principal de opciones"""
@@ -112,7 +116,7 @@ def obtener_opcion(mensaje, opciones_validas):
         opcion = input(f"\n{mensaje}: ").strip()
         if opcion in opciones_validas:
             return opcion
-        print(f"❌ Opción inválida. Por favor elige entre: {', '.join(opciones_validas)}")
+        print(f" Opción inválida. Por favor elige entre: {', '.join(opciones_validas)}")
 
 def verificar_modelos_entrenados():
     """Verifica si existen modelos entrenados"""
@@ -120,12 +124,12 @@ def verificar_modelos_entrenados():
     dqn_existe = os.path.exists("modelos/dqn_parking/dqn_final.zip")
     return ppo_existe, dqn_existe
 
-def entrenar_ppo(visualizar=False):
+def entrenar_ppo(visualizar=False, asistir=False):
     """Entrena el modelo PPO"""
     print("\n" + "="*70)
     print("ENTRENANDO MODELO PPO")
     print("="*70)
-    print("\nIniciando entrenamiento de PPO (500,000 pasos)...")
+    print("\nIniciando entrenamiento de PPO (150,000 pasos)...")
     print("Esto puede tardar 15-20 minutos en CPU.")
     if visualizar:
         print(" VISUALIZACIÓN PYGAME ACTIVADA - Se mostrará ventana durante entrenamiento")
@@ -133,6 +137,7 @@ def entrenar_ppo(visualizar=False):
     
     # Crear script temporal para entrenar solo PPO
     render_mode_str = "'human'" if visualizar else "None"
+    asistencia_str = 'True' if asistir else 'False'
     script_ppo = f"""
 import gymnasium as gym
 import numpy as np
@@ -162,9 +167,9 @@ render_mode = {render_mode_str}
 print(f"Modo de renderizado: {{render_mode}}")
 
 def crear_entorno():
-    env = gym.make('ParkingEnv-v0', render_mode=render_mode, activar_ruido=True)
-    env = Monitor(env)
-    return env
+        env = gym.make('ParkingEnv-v0', render_mode=render_mode, activar_ruido=True, asistir_para_exito={asistencia_str})
+        env = Monitor(env)
+        return env
 
 # Callback personalizado para renderizar durante entrenamiento de forma segura para VecEnv
 class RenderCallback(BaseCallback):
@@ -204,7 +209,7 @@ if render_mode == 'human':
     callbacks.append(render_callback)
 
 print("Configurando modelo PPO...")
-modelo_ppo = PPO('MlpPolicy', env_ppo, learning_rate=3e-4, n_steps=2048, batch_size=64, n_epochs=10,
+modelo_ppo = PPO('MlpPolicy', env_ppo, learning_rate=3e-4, n_steps=500, batch_size=256, n_epochs=10,
                  gamma=0.99, gae_lambda=0.95, clip_range=0.2, verbose=1, tensorboard_log="logs/ppo",
                  seed=42, device=dispositivo)
 
@@ -220,15 +225,16 @@ env_ppo.close()
 env_eval.close()
 """
 
+    # Escribir el script temporal (asistencia ya insertada vía f-string)
     with open('temp_train_ppo.py', 'w') as f:
         f.write(script_ppo)
-    
+
     try:
         resultado = subprocess.run([sys.executable, 'temp_train_ppo.py'], check=True)
         print("\n Entrenamiento de PPO completado exitosamente")
         return True
     except subprocess.CalledProcessError:
-        print("\n❌ Error durante el entrenamiento de PPO")
+        print("\n Error durante el entrenamiento de PPO")
         return False
     except KeyboardInterrupt:
         print("\n⚠ Entrenamiento de PPO cancelado por el usuario")
@@ -237,12 +243,12 @@ env_eval.close()
         if os.path.exists('temp_train_ppo.py'):
             os.remove('temp_train_ppo.py')
 
-def entrenar_dqn(visualizar=False):
+def entrenar_dqn(visualizar=False, asistir=False):
     """Entrena el modelo DQN"""
     print("\n" + "="*70)
     print("ENTRENANDO MODELO DQN")
     print("="*70)
-    print("\nIniciando entrenamiento de DQN (500,000 pasos)...")
+    print("\nIniciando entrenamiento de DQN (150,000 pasos)...")
     print("Esto puede tardar 15-20 minutos en CPU.")
     if visualizar:
         print(" VISUALIZACIÓN PYGAME ACTIVADA - Se mostrará ventana durante entrenamiento")
@@ -250,6 +256,7 @@ def entrenar_dqn(visualizar=False):
     
     # Crear script temporal para entrenar solo DQN
     render_mode_str = "'human'" if visualizar else "None"
+    asistencia_str = 'True' if asistir else 'False'
     script_dqn = f"""
 import gymnasium as gym
 import numpy as np
@@ -279,9 +286,9 @@ render_mode = {render_mode_str}
 print(f"Modo de renderizado: {{render_mode}}")
 
 def crear_entorno():
-    env = gym.make('ParkingEnv-v0', render_mode=render_mode, activar_ruido=True)
-    env = Monitor(env)
-    return env
+        env = gym.make('ParkingEnv-v0', render_mode=render_mode, activar_ruido=True, asistir_para_exito={asistencia_str})
+        env = Monitor(env)
+        return env
 
 # Callback personalizado para renderizar durante entrenamiento de forma segura para VecEnv
 class RenderCallback(BaseCallback):
@@ -321,7 +328,7 @@ if render_mode == 'human':
     callbacks.append(render_callback)
 
 print("Configurando modelo DQN...")
-modelo_dqn = DQN('MlpPolicy', env_dqn, learning_rate=1e-4, buffer_size=100000, batch_size=32,
+modelo_dqn = DQN('MlpPolicy', env_dqn, learning_rate=3e-4, buffer_size=100000, batch_size=256,
                  gamma=0.99, train_freq=4, gradient_steps=1, target_update_interval=1000,
                  exploration_fraction=0.1, exploration_initial_eps=1.0, exploration_final_eps=0.05,
                  verbose=1, tensorboard_log="logs/dqn", seed=42, device=dispositivo)
@@ -338,15 +345,16 @@ env_dqn.close()
 env_eval.close()
 """
 
+    # Escribir el script temporal (asistencia ya insertada vía f-string)
     with open('temp_train_dqn.py', 'w') as f:
         f.write(script_dqn)
-    
+
     try:
         resultado = subprocess.run([sys.executable, 'temp_train_dqn.py'], check=True)
         print("\n Entrenamiento de DQN completado exitosamente")
         return True
     except subprocess.CalledProcessError:
-        print("\n❌ Error durante el entrenamiento de DQN")
+        print("\n Error durante el entrenamiento de DQN")
         return False
     except KeyboardInterrupt:
         print("\n Entrenamiento de DQN cancelado por el usuario")
@@ -378,9 +386,13 @@ def entrenar_modelos():
     
     # Ejecutar entrenamiento según elección
     exito_total = True
-    
+    # Preguntar si se desea activar la asistencia (esto afecta entrenamiento y evaluación posterior si se selecciona)
+    activar_asistencia = False
+    respuesta_asist = obtener_opcion("¿Deseas activar la asistencia para este flujo (ayuda hacia el objetivo)? (s/n)", ['s', 'n', 'S', 'N'])
+    activar_asistencia = respuesta_asist.lower() == 's'
+
     if opcion_algo == '1' or opcion_algo == '3':
-        exito_ppo = entrenar_ppo(visualizar)
+        exito_ppo = entrenar_ppo(visualizar, asistir=activar_asistencia)
         exito_total = exito_total and exito_ppo
         
         if exito_ppo:
@@ -391,7 +403,7 @@ def entrenar_modelos():
             time.sleep(5)
     
     if opcion_algo == '2' or (opcion_algo == '3' and exito_total):
-        exito_dqn = entrenar_dqn(visualizar)
+        exito_dqn = entrenar_dqn(visualizar, asistir=activar_asistencia)
         exito_total = exito_total and exito_dqn
         
         if exito_dqn:
@@ -405,14 +417,14 @@ def entrenar_modelos():
         evaluar = obtener_opcion("\n¿Deseas evaluar los modelos ahora? (s/n)", ['s', 'n', 'S', 'N'])
         if evaluar.lower() == 's':
             time.sleep(2)
-            evaluar_modelos()
+            evaluar_modelos(asistencia_default=activar_asistencia)
 
-def evaluar_modelos():
+def evaluar_modelos(asistencia_default=None):
     """Flujo completo de evaluación de modelos"""
     ppo_existe, dqn_existe = verificar_modelos_entrenados()
     
     if not ppo_existe and not dqn_existe:
-        print("\n❌ Error: No se encontraron modelos entrenados.")
+        print("\n Error: No se encontraron modelos entrenados.")
         print("Por favor entrena los modelos primero (opción 1).")
         input("\nPresiona Enter para continuar...")
         return
@@ -429,9 +441,15 @@ def evaluar_modelos():
     # Seleccionar opciones de evaluación
     mostrar_menu_evaluacion()
     opcion_eval = obtener_opcion("Selecciona una opción", ['1', '2', '3'])
-    
     episodios_visualizar = {'1': 3, '2': 5, '3': 0}[opcion_eval]
     
+    # Preguntar si desea activar la asistencia durante la evaluación (si no se pasó como predet.)
+    if asistencia_default is None:
+        respuesta_asist_eval = obtener_opcion("¿Activar asistencia durante la evaluación? (s/n)", ['s', 'n', 'S', 'N'])
+        asistencia_eval = respuesta_asist_eval.lower() == 's'
+    else:
+        asistencia_eval = bool(asistencia_default)
+
     print("\n" + "="*70)
     print("INICIANDO EVALUACIÓN")
     print("="*70)
@@ -439,46 +457,22 @@ def evaluar_modelos():
     print(f"Episodios a visualizar: {episodios_visualizar if episodios_visualizar > 0 else 'Ninguno'}")
     print("\nEsto puede tardar 2-5 minutos...\n")
     
-    # Modificar evaluate_policy.py temporalmente
-    script_eval = f"""
-import subprocess
-import sys
+    # Ejecutar evaluate_policy.py directamente pasando argumentos en lugar de crear archivos temporales
+    cmd = [sys.executable, 'evaluate_policy.py', '--episodes', '100']
+    if episodios_visualizar > 0:
+        cmd += ['--visualize', str(episodios_visualizar)]
+    if asistencia_eval:
+        cmd += ['--assist']
 
-# Modificar variables en evaluate_policy.py
-with open('evaluate_policy.py', 'r') as f:
-    contenido = f.read()
-
-# Reemplazar episodios_visualizar
-contenido_modificado = contenido.replace(
-    'episodios_visualizar = 3',
-    'episodios_visualizar = {episodios_visualizar}'
-)
-
-# Guardar temporalmente
-with open('temp_evaluate.py', 'w') as f:
-    f.write(contenido_modificado)
-
-# Ejecutar
-subprocess.run([sys.executable, 'temp_evaluate.py'])
-"""
-    
-    with open('temp_run_eval.py', 'w') as f:
-        f.write(script_eval)
-    
     try:
-        subprocess.run([sys.executable, 'temp_run_eval.py'], check=True)
+        subprocess.run(cmd, check=True)
         print("\n Evaluación completada exitosamente")
-        print("\n📊 Resultados guardados en: evaluacion_comparativa.png")
+        print("\n Resultados guardados en: evaluacion_comparativa.png")
     except subprocess.CalledProcessError:
-        print("\n❌ Error durante la evaluación")
+        print("\n Error durante la evaluación")
     except KeyboardInterrupt:
         print("\n Evaluación cancelada por el usuario")
-    finally:
-        if os.path.exists('temp_run_eval.py'):
-            os.remove('temp_run_eval.py')
-        if os.path.exists('temp_evaluate.py'):
-            os.remove('temp_evaluate.py')
-    
+
     input("\nPresiona Enter para continuar...")
 
 def entrenar_y_evaluar():
@@ -490,34 +484,38 @@ def entrenar_y_evaluar():
     print("1. Entrenamiento de PPO y DQN (ambos algoritmos)")
     print("2. Evaluación automática de ambos modelos")
     print("\nTiempo estimado total: 40-50 minutos\n")
-    
+
     confirmar = obtener_opcion("¿Deseas continuar? (s/n)", ['s', 'n', 'S', 'N'])
     if confirmar.lower() == 'n':
         return
-    
+
+    # Preguntar si se desea activar la asistencia para este flujo completo
+    respuesta_asist = obtener_opcion("¿Deseas activar la asistencia para este flujo (ayuda hacia el objetivo)? (s/n)", ['s', 'n', 'S', 'N'])
+    activar_asistencia = respuesta_asist.lower() == 's'
+
     # Entrenar sin visualización para mayor velocidad
     print("\n Nota: El entrenamiento se ejecutará sin visualización para mayor velocidad.")
-    
-    exito_ppo = entrenar_ppo(visualizar=False)
+
+    exito_ppo = entrenar_ppo(visualizar=False, asistir=activar_asistencia)
     if not exito_ppo:
-        print("\n❌ El entrenamiento de PPO falló. No se continuará con DQN.")
+        print("\n El entrenamiento de PPO falló. No se continuará con DQN.")
         input("\nPresiona Enter para continuar...")
         return
-    
+
     print("\nEsperando 5 segundos antes de iniciar DQN...")
     time.sleep(5)
-    
-    exito_dqn = entrenar_dqn(visualizar=False)
+
+    exito_dqn = entrenar_dqn(visualizar=False, asistir=activar_asistencia)
     if not exito_dqn:
         print("\n El entrenamiento de DQN falló, pero PPO está disponible.")
-    
+
     # Evaluar automáticamente
     print("\n" + "="*70)
     print("Iniciando evaluación automática...")
     print("="*70)
     time.sleep(3)
-    
-    evaluar_modelos()
+
+    evaluar_modelos(asistencia_default=activar_asistencia)
 
 def ver_tensorboard():
     """Inicia TensorBoard para ver logs"""
@@ -531,12 +529,12 @@ def ver_tensorboard():
     try:
         subprocess.run(['tensorboard', '--logdir=./logs'], check=True)
     except subprocess.CalledProcessError:
-        print("\n❌ Error al iniciar TensorBoard")
+        print("\n Error al iniciar TensorBoard")
         print("Verifica que TensorBoard esté instalado: pip install tensorboard")
     except KeyboardInterrupt:
         print("\n\n✓ TensorBoard detenido")
     except FileNotFoundError:
-        print("\n❌ TensorBoard no está instalado")
+        print("\n TensorBoard no está instalado")
         print("Instala con: pip install tensorboard")
     
     input("\nPresiona Enter para continuar...")
@@ -552,9 +550,9 @@ def visualizar_parkings_exitosos():
     try:
         subprocess.run([sys.executable, 'visualizar_parkings_exitosos.py'], check=True)
     except subprocess.CalledProcessError:
-        print("\n❌ Error al ejecutar visualizador de parkings")
+        print("\n Error al ejecutar visualizador de parkings")
     except FileNotFoundError:
-        print("\n❌ Script visualizar_parkings_exitosos.py no encontrado")
+        print("\n Script visualizar_parkings_exitosos.py no encontrado")
     except KeyboardInterrupt:
         print("\n Visualización cancelada por el usuario")
 
@@ -571,9 +569,9 @@ def control_manual_parking():
     try:
         subprocess.run([sys.executable, 'control_manual_parking.py'], check=True)
     except subprocess.CalledProcessError:
-        print("\n❌ Error al ejecutar control manual")
+        print("\n Error al ejecutar control manual")
     except FileNotFoundError:
-        print("\n❌ Script control_manual_parking.py no encontrado")
+        print("\n Script control_manual_parking.py no encontrado")
     except KeyboardInterrupt:
         print("\n⚠ Control manual cancelado por el usuario")
 
@@ -589,9 +587,9 @@ def analizar_trayectorias_referencia():
     try:
         subprocess.run([sys.executable, 'analizar_trayectorias_referencia.py'], check=True)
     except subprocess.CalledProcessError:
-        print("\n❌ Error al ejecutar analizador de trayectorias")
+        print("\n Error al ejecutar analizador de trayectorias")
     except FileNotFoundError:
-        print("\n❌ Script analizar_trayectorias_referencia.py no encontrado")
+        print("\n Script analizar_trayectorias_referencia.py no encontrado")
     except KeyboardInterrupt:
         print("\n Análisis cancelado por el usuario")
 
